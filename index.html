@@ -44,7 +44,7 @@ let data={event:'Pernikahan',theme:'floral',name1:'Alya Putri',name2:'Rizky Prat
 const $=id=>document.getElementById(id);const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const dateText=v=>v?new Intl.DateTimeFormat('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(new Date(v+'T12:00:00')):'Tanggal menyusul';
 
-const FIREBASE_CONFIG={apiKey:"",authDomain:"",projectId:"",appId:""};
+const FIREBASE_CONFIG={apiKey:"AIzaSyBkl-6IyFPto7ZEgVAF0rCHZ_h03KWdSsA",authDomain:"undangan-f6eea.firebaseapp.com",projectId:"undangan-f6eea",appId:"1:53377017532:web:417e81f4b290c4c17592b9"};
 let fbAuth=null,fbDb=null,currentUser=null,authMode='login';
 function firebaseReady(){return !!(FIREBASE_CONFIG.apiKey&&FIREBASE_CONFIG.authDomain&&FIREBASE_CONFIG.projectId&&FIREBASE_CONFIG.appId&&window.firebase);}
 function initFirebase(){if(!firebaseReady()){$('accountBtn').textContent='Akun (belum aktif)';return;}try{firebase.initializeApp(FIREBASE_CONFIG);fbAuth=firebase.auth();fbDb=firebase.firestore();fbAuth.onAuthStateChanged(async user=>{currentUser=user;$('accountBtn').textContent=user?user.email.split('@')[0]:'Masuk / Daftar';$('authState').textContent=user?'Login sebagai '+user.email:'Anda belum login.';$('authSubmit').style.display=user?'none':'inline-block';$('authToggle').style.display=user?'none':'inline-block';$('authLogout').style.display=user?'inline-block':'none';if($('dashboard').style.display==='block')await renderSaved();});}catch(e){$('accountBtn').textContent='Akun bermasalah';console.error(e);}}
