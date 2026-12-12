@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f7f2ec">
+<meta name="description" content="Buat undangan pernikahan digital dengan pilihan template cantik, mudah disesuaikan, dan siap dibagikan.">
+<title>JanjiKita — Pembuat Undangan Pernikahan</title>
+<style>
+:root{--ink:#292622;--muted:#77716b;--paper:#fbf8f3;--line:#e9e1d8;--accent:#a66c68;--accent2:#ead7d1;--white:#fff}
+*{box-sizing:border-box}body{margin:0;background:#f4f0ea;color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}button,input,textarea,select{font:inherit}button{cursor:pointer}
+.topbar{height:72px;background:#fff;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 clamp(18px,5vw,64px);position:sticky;top:0;z-index:5}.brand{font-family:Georgia,serif;font-size:25px;letter-spacing:-1px}.brand b{color:var(--accent);font-weight:500}.topnote{font-size:12px;color:var(--muted)}
+.hero{padding:42px 20px 28px;text-align:center}.eyebrow{text-transform:uppercase;letter-spacing:3px;color:var(--accent);font-size:10px;font-weight:800}.hero h1{font:clamp(32px,5vw,48px)/1.12 Georgia,serif;margin:10px 0}.hero p{margin:0 auto;color:var(--muted);max-width:580px;font-size:14px;line-height:1.7}
+.workspace{width:min(1280px,100%);margin:0 auto;padding:0 20px 56px;display:grid;grid-template-columns:minmax(330px,.9fr) minmax(420px,1.1fr);gap:24px;align-items:start}
+.panel{background:#fff;border:1px solid var(--line);border-radius:18px;overflow:hidden;box-shadow:0 8px 30px #43321a08}.panel-head{padding:20px 22px 14px;border-bottom:1px solid var(--line)}.panel-head h2{font:22px Georgia,serif;margin:0 0 5px}.panel-head p{margin:0;color:var(--muted);font-size:12px}.panel-body{padding:20px 22px}
+.step-title{display:flex;align-items:center;gap:10px;margin:0 0 13px;font-size:13px;font-weight:800}.step-no{width:24px;height:24px;border-radius:50%;background:#f4e8e4;color:var(--accent);display:grid;place-items:center;font-size:11px}
+.templates{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:24px}.template{border:1px solid var(--line);border-radius:12px;background:#fff;padding:7px;text-align:left;color:var(--ink);transition:.2s}.template:hover{transform:translateY(-2px);border-color:#c69b94}.template.active{border:2px solid var(--accent);padding:6px;background:#fcf7f5}.thumb{height:88px;border-radius:7px;display:grid;place-items:center;position:relative;overflow:hidden;margin-bottom:7px;font:18px Georgia,serif}.thumb:after{content:"";position:absolute;width:62%;height:1px;background:currentColor;opacity:.35;top:50%}.thumb span{z-index:1;background:inherit;padding:4px 7px}.t-floral{background:#f5e8e5;color:#986d69}.t-minimal{background:#f3f1eb;color:#4c5147}.t-rustic{background:#e9dfce;color:#796044}.t-royal{background:#29233a;color:#e6d6a6}.t-islamic{background:#e5eee7;color:#52715e}.t-modern{background:#e7e8ed;color:#626b85}.template strong{display:block;font-size:11px}.template small{display:block;color:var(--muted);font-size:9px;margin-top:2px}
+.field-grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.field{margin-bottom:13px}.field.full{grid-column:1/-1}.field label{display:block;font-size:11px;font-weight:750;margin-bottom:6px}.field input,.field textarea,.field select{width:100%;border:1px solid var(--line);background:#fdfcfa;border-radius:9px;padding:11px 12px;color:var(--ink);outline:none;font-size:12px}.field input:focus,.field textarea:focus{border-color:var(--accent);box-shadow:0 0 0 3px #a66c6815}.field textarea{min-height:72px;resize:vertical}.hint{font-size:10px;color:var(--muted);margin-top:5px}
+.preview-panel{position:sticky;top:92px}.preview-toolbar{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid var(--line)}.preview-toolbar strong{font-size:12px}.preview-toolbar span{font-size:10px;color:var(--muted)}.preview-wrap{background:#eae5df;padding:24px;display:grid;place-items:center;min-height:600px}.invitation{width:min(100%,440px);min-height:570px;padding:38px 30px;text-align:center;background:#fff;box-shadow:0 12px 40px #00000012;position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#4d423d}.invitation:before{content:"";position:absolute;inset:12px;border:1px solid #d9c3bc;pointer-events:none}.invitation .ornament{font-size:24px;margin-bottom:14px;color:#ae827b}.invitation .invite-kicker{font-size:9px;letter-spacing:3px;text-transform:uppercase;margin:0 0 15px}.invitation h2{font:italic 36px/1.12 Georgia,serif;margin:0 0 8px;max-width:100%;overflow-wrap:anywhere}.invitation .amp{font:italic 22px Georgia,serif;margin:3px 0;color:#ae827b}.invitation .invite-copy{font:12px/1.8 Georgia,serif;max-width:290px;margin:15px auto}.invite-date{font:18px Georgia,serif;margin:9px 0}.invite-details{font-size:10px;line-height:1.8;margin-top:12px;max-width:300px}.invite-location{font-weight:700}.invite-footer{font-size:9px;letter-spacing:1px;margin-top:23px;text-transform:uppercase}.invitation.minimal{background:#f8f7f2;color:#444b43}.invitation.minimal:before{border-color:#aeb4a7;inset:20px}.invitation.rustic{background:#f0e7d8;color:#6c563e}.invitation.rustic:before{border:1px dashed #a78c68;inset:18px}.invitation.royal{background:#29233a;color:#ead9a7}.invitation.royal:before{border:1px solid #b79b5d;inset:15px}.invitation.royal .ornament,.invitation.royal .amp{color:#d2b66e}.invitation.islamic{background:#eaf1e9;color:#46604d}.invitation.islamic:before{border:1px solid #9bb19e;inset:15px}.invitation.modern{background:#eef0f5;color:#505a73}.invitation.modern:before{border:0;border-top:4px solid #7f8ba8;border-bottom:4px solid #7f8ba8;inset:22px}.invitation.modern .ornament{color:#7f8ba8}
+.actions{display:flex;gap:9px;padding:16px 18px;border-top:1px solid var(--line);flex-wrap:wrap}.btn{border:0;border-radius:9px;padding:12px 15px;font-size:11px;font-weight:800}.btn-primary{background:var(--accent);color:#fff;flex:1}.btn-secondary{background:#f2eeea;color:#514b46}.btn:hover{filter:brightness(.97)}
+.footer{text-align:center;padding:0 20px 32px;color:#928a82;font-size:10px}
+@media(max-width:900px){.workspace{grid-template-columns:1fr;max-width:700px}.preview-panel{position:static;grid-row:1}.preview-wrap{min-height:540px}.topnote{display:none}}
+@media(max-width:480px){.hero{padding:30px 18px 22px}.workspace{padding:0 12px 36px;gap:15px}.panel-body{padding:16px}.panel-head{padding:17px}.templates{gap:6px}.thumb{height:70px}.template{padding:5px}.template.active{padding:4px}.template strong{font-size:10px}.field-grid{gap:9px}.preview-wrap{padding:14px;min-height:480px}.invitation{min-height:500px;padding:28px 20px}.invitation h2{font-size:30px}.actions{padding:12px}.btn{padding:11px 12px}}
+</style>
+</head>
+<body>
+<header class="topbar"><div class="brand">janji<b>kita.</b></div><div class="topnote">PEMBUAT UNDANGAN PERNIKAHAN DIGITAL</div></header>
+<section class="hero"><div class="eyebrow">Hari istimewa, cerita selamanya</div><h1>Rancang undangan impianmu.</h1><p>Pilih desain yang kamu suka, isi detail acara, dan lihat hasilnya secara langsung. Undangan digitalmu siap disimpan dan dibagikan.</p></section>
+<main class="workspace">
+<section class="panel">
+<div class="panel-head"><h2>Buat undanganmu</h2><p>Ikuti langkah sederhana di bawah ini.</p></div>
+<div class="panel-body">
+<div class="step-title"><span class="step-no">1</span>Pilih template favorit</div>
+<div class="templates" id="templates">
+<button class="template active" data-theme="floral"><div class="thumb t-floral"><span>A &amp; B</span></div><strong>Floral Romance</strong><small>Lembut & romantis</small></button>
+<button class="template" data-theme="minimal"><div class="thumb t-minimal"><span>A &amp; B</span></div><strong>Simple Minimal</strong><small>Bersih & elegan</small></button>
+<button class="template" data-theme="rustic"><div class="thumb t-rustic"><span>A &amp; B</span></div><strong>Rustic Garden</strong><small>Hangat & natural</small></button>
+<button class="template" data-theme="royal"><div class="thumb t-royal"><span>A &amp; B</span></div><strong>Royal Gold</strong><small>Mewah & klasik</small></button>
+<button class="template" data-theme="islamic"><div class="thumb t-islamic"><span>A &amp; B</span></div><strong>Garden Blessing</strong><small>Tenang & syahdu</small></button>
+<button class="template" data-theme="modern"><div class="thumb t-modern"><span>A &amp; B</span></div><strong>Modern Chic</strong><small>Modern & stylish</small></button>
+</div>
+<div class="step-title"><span class="step-no">2</span>Isi detail pernikahan</div>
+<div class="field-grid">
+<div class="field"><label for="bride">Nama mempelai wanita</label><input id="bride" value="Alya Putri" placeholder="Nama lengkap"></div>
+<div class="field"><label for="groom">Nama mempelai pria</label><input id="groom" value="Rizky Pratama" placeholder="Nama lengkap"></div>
+<div class="field"><label for="date">Tanggal acara</label><input id="date" type="date" value="2027-06-12"></div>
+<div class="field"><label for="time">Waktu acara</label><input id="time" value="09.00 WIB – selesai" placeholder="Contoh: 09.00 WIB"></div>
+<div class="field full"><label for="venue">Nama tempat</label><input id="venue" value="Gedung Serbaguna Bahagia" placeholder="Nama gedung / lokasi"></div>
+<div class="field full"><label for="address">Alamat lengkap</label><textarea id="address" placeholder="Alamat lokasi acara">Jl. Melati No. 10, Bandung, Jawa Barat</textarea></div>
+<div class="field full"><label for="message">Kalimat pembuka</label><textarea id="message">Dengan memohon rahmat dan ridho Tuhan Yang Maha Esa, kami bermaksud mengundang Bapak/Ibu/Saudara/i untuk menghadiri acara pernikahan kami.</textarea></div>
+<div class="field full"><label for="rsvp">Nomor WhatsApp RSVP (opsional)</label><input id="rsvp" placeholder="Contoh: 628123456789"></div>
+<div class="field full"><label for="map">Link Google Maps (opsional)</label><input id="map" placeholder="https://maps.google.com/..."></div>
+</div>
+<p class="hint">Data contoh bisa diganti kapan saja. Perubahan akan langsung terlihat pada pratinjau.</p>
+</div>
+</section>
+<section class="panel preview-panel">
+<div class="preview-toolbar"><strong>Pratinjau undangan</strong><span>LIVE PREVIEW · OTOMATIS</span></div>
+<div class="preview-wrap"><article class="invitation" id="invitation">
+<div class="ornament" id="ornament">❦</div><p class="invite-kicker">The Wedding Of</p><h2 id="pBride">Alya Putri</h2><div class="amp">&amp;</div><h2 id="pGroom">Rizky Pratama</h2><p class="invite-copy" id="pMessage"></p><div class="invite-date" id="pDate">Sabtu, 12 Juni 2027</div><div id="pTime">09.00 WIB – selesai</div><div class="invite-details"><div class="invite-location" id="pVenue">Gedung Serbaguna Bahagia</div><div id="pAddress">Jl. Melati No. 10, Bandung, Jawa Barat</div></div><div class="invite-footer">Merupakan suatu kehormatan bagi kami</div></article></div>
+<div class="actions"><button class="btn btn-primary" id="download">Unduh undangan HTML ↓</button><button class="btn btn-secondary" id="copy">Salin ringkasan</button></div>
+</section>
+</main>
+<footer class="footer">JanjiKita · Buat momen istimewamu menjadi kenangan yang indah.</footer>
+<script>
+const $=id=>document.getElementById(id);
+let theme='floral';
+const fields=['bride','groom','date','time','venue','address','message','rsvp','map'];
+function safe(v){return String(v||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function formatDate(v){if(!v)return 'Tanggal menyusul';const d=new Date(v+'T12:00:00');return new Intl.DateTimeFormat('id-ID',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(d);}
+function update(){ $('pBride').textContent=$('bride').value||'Nama Mempelai';$('pGroom').textContent=$('groom').value||'Nama Mempelai';$('pMessage').textContent=$('message').value;$('pDate').textContent=formatDate($('date').value);$('pTime').textContent=$('time').value;$('pVenue').textContent=$('venue').value;$('pAddress').textContent=$('address').value;}
+fields.forEach(id=>$(id).addEventListener('input',update));
+document.querySelectorAll('.template').forEach(btn=>btn.addEventListener('click',()=>{document.querySelectorAll('.template').forEach(b=>b.classList.remove('active'));btn.classList.add('active');theme=btn.dataset.theme;$('invitation').className='invitation '+theme;$('ornament').textContent=theme==='islamic'?'۞':theme==='royal'?'✦':theme==='modern'?'✧':'❦';}));
+function summary(){return 'UNDANGAN PERNIKAHAN\n'+$('bride').value+' & '+$('groom').value+'\n'+formatDate($('date').value)+'\n'+$('time').value+'\n'+$('venue').value+'\n'+$('address').value+( $('rsvp').value?'\nRSVP WhatsApp: '+$('rsvp').value:'')+( $('map').value?'\nLokasi: '+$('map').value:'');}
+$('copy').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(summary());$('copy').textContent='Tersalin ✓';setTimeout(()=>$('copy').textContent='Salin ringkasan',1800);}catch(e){alert(summary());}});
+$('download').addEventListener('click',()=>{const bride=safe($('bride').value||'Nama Mempelai'),groom=safe($('groom').value||'Nama Mempelai'),message=safe($('message').value),date=safe(formatDate($('date').value)),time=safe($('time').value),venue=safe($('venue').value),address=safe($('address').value),map=$('map').value.trim(),rsvp=$('rsvp').value.trim();const colors={floral:['#fff8f6','#8e6662','#d9bdb6'],minimal:['#f8f7f2','#444b43','#aeb4a7'],rustic:['#f0e7d8','#6c563e','#a78c68'],royal:['#29233a','#ead9a7','#b79b5d'],islamic:['#eaf1e9','#46604d','#9bb19e'],modern:['#eef0f5','#505a73','#7f8ba8']}[theme];const doc='<!doctype html><html lang="id"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Undangan '+bride+' &amp; '+groom+'</title><style>*{box-sizing:border-box}body{margin:0;min-height:100vh;display:grid;place-items:center;padding:20px;background:#e9e4de;font-family:Georgia,serif;color:'+colors[1]+'}.card{width:min(100%,480px);min-height:650px;background:'+colors[0]+';border:1px solid '+colors[2]+';outline:1px solid '+colors[2]+';outline-offset:-12px;padding:70px 30px;text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center}.k{font:10px Arial;letter-spacing:4px;text-transform:uppercase}.orn{font-size:32px;margin-bottom:20px}h1{font-size:38px;font-weight:normal;font-style:italic;margin:12px 0}.amp{font-size:24px;margin:0 0 10px}p{font-size:14px;line-height:1.8;max-width:320px}.date{font-size:20px;margin:20px 0 8px}.details{font:13px/1.8 Arial;margin-top:15px}.place{font-weight:bold}.link{display:inline-block;margin-top:24px;color:inherit}</style><main class="card"><div class="orn">✧</div><div class="k">The Wedding Of</div><h1>'+bride+'</h1><div class="amp">&amp;</div><h1>'+groom+'</h1><p>'+message+'</p><div class="date">'+date+'</div><div>'+time+'</div><div class="details"><div class="place">'+venue+'</div><div>'+address+'</div></div>'+(map?'<a class="link" href="'+safe(map)+'">Lihat lokasi acara</a>':'')+(rsvp?'<a class="link" href="https://wa.me/'+safe(rsvp.replace(/\D/g,''))+'">Konfirmasi kehadiran via WhatsApp</a>':'')+'</main></html>';const blob=new Blob([doc],{type:'text/html;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='undangan-'+($('bride').value||'pernikahan').toLowerCase().replace(/[^a-z0-9]+/g,'-')+'.html';a.click();URL.revokeObjectURL(url);});
+update();
+</script>
+</body></html>
