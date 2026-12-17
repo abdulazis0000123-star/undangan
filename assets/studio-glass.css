@@ -94,7 +94,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
 #main>.route-page{min-height:calc(100dvh - 174px);padding-block:44px 60px}
 #main>.route-page .section-heading{align-items:end}
 .route-page .section-heading h1{font-family:var(--inv-serif);font-size:clamp(38px,5vw,58px);line-height:1.12;margin:0;color:var(--ink);font-weight:400}
-#tema.route-page{background:transparent;border:0}
+#page-tema.route-page{background:transparent;border:0}
 .home-quick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding-bottom:48px}
 .quick-card{display:flex;align-items:center;gap:13px;min-width:0;padding:18px;background:var(--glass);border:1px solid var(--glass-border);border-radius:18px;box-shadow:var(--shadow);color:var(--ink);text-decoration:none;transition:background .2s,transform .2s,box-shadow .2s}
 .quick-card:hover{background:#fff;transform:translateY(-2px);box-shadow:var(--violet-shadow)}
@@ -127,7 +127,17 @@ button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible,
   transition:transform .22s ease,box-shadow .22s ease,border-color .22s ease,background .22s ease;
 }
 .event-card{padding:20px 16px}
-.event-card span{width:44px;height:44px;border-radius:13px;display:grid;place-items:center;background:#f0e7fa;margin-bottom:12px;font-size:23px}
+.event-card .event-icon{
+  display:grid;place-items:center;width:62px;height:62px;border-radius:18px;margin-bottom:13px;
+  color:#7445b4;background:linear-gradient(145deg,#fcf9ff,#e9dcfa);
+  border:1px solid #fff;box-shadow:0 4px 13px #6f43a315,inset 0 0 0 1px #9f77d412;
+  transition:background .2s,color .2s,transform .2s
+}
+.event-icon svg{display:block;width:36px;height:36px}
+.event-icon .icon-tint{fill:currentColor;fill-opacity:.12;stroke:none}
+.event-card:hover .event-icon,.event-card.selected .event-icon{color:#63359c;background:linear-gradient(145deg,#f6effe,#e1cef7)}
+.editor-events .event-card .event-icon{width:48px;height:48px;border-radius:14px;margin-bottom:8px}
+.editor-events .event-icon svg{width:30px;height:30px}
 .event-card strong{font-size:14px}
 .event-card:hover,.theme-card:hover,.feature:hover,.saved-card:hover{border-color:#d3bbed;box-shadow:0 10px 26px #7752a219;transform:translateY(-3px)}
 .event-card.selected,.pick-card.selected{border:2px solid #986bc7;background:#f2e9ff;box-shadow:0 0 0 2px #e5d5f8}
@@ -275,7 +285,10 @@ footer{background:#ffffffa6;border-top:1px solid #e7ddf4}
   .section-heading>p{font-size:13px}
   .event-grid{gap:9px}
   .event-card{padding:13px 11px;border-radius:15px}
-  .event-card span{width:37px;height:37px;font-size:20px;border-radius:11px;margin-bottom:7px}
+  .event-card .event-icon{width:48px;height:48px;border-radius:14px;margin-bottom:9px}
+  .event-icon svg{width:30px;height:30px}
+  .editor-events .event-card .event-icon{width:44px;height:44px;border-radius:12px}
+  .editor-events .event-icon svg{width:28px;height:28px}
   .event-card strong{font-size:12px}
   .template-toolbar{display:block;padding:10px;border-radius:14px}
   .theme-filters{gap:6px}
