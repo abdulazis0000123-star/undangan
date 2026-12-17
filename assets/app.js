@@ -514,8 +514,8 @@ function initFirebase() {
     fbAuth=window.firebase.auth();fbDb=window.firebase.firestore();
     fbAuth.onAuthStateChanged(user=>{
       currentUser=user;
-      $('accountBtn').textContent=user?'Akun':'Masuk';
-      $('mobileAccount').textContent=user?'Akun saya':'Masuk / Daftar';
+      $('accountLabel').textContent=user?'Akun':'Masuk';
+      $('mobileAccountLabel').textContent=user?'Akun saya':'Masuk / Daftar';
       if($('accountModal').open)renderAuth();
       if(activeView==='dashboard')renderSaved();
       if(activeView==='builder'&&stage===4&&!editing&&!saving) {

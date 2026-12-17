@@ -6,7 +6,7 @@ Katalog memiliki filter untuk 10 jenis acara; editor merekomendasikan desain ses
 
 ## Antarmuka Glass Studio
 
-Tema ungu dan putih, navbar desktop mengambang dengan indikator halaman aktif, serta navigasi cepat bawah di ponsel. Kartu katalog, editor, dashboard, dan dialog menggunakan permukaan transparan dengan blur terkontrol dan transisi; dukungan prefers-reduced-motion. Desain sampul dan halaman tamu setiap template tetap menggunakan palet asli.
+Tema ungu dan putih, navbar desktop mengambang dengan indikator halaman aktif, serta navigasi cepat bawah di ponsel. Ikon garis vektor orisinal konsisten di navbar desktop, menu seluler, aksi akun/editor dan kartu akses cepat. Kartu katalog, editor, dashboard, dan dialog menggunakan permukaan transparan dengan blur terkontrol dan transisi; dukungan prefers-reduced-motion. Desain sampul dan halaman tamu setiap template tetap menggunakan palet asli.
 
 ## Halaman dan navigasi
 
