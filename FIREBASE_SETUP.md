@@ -1,42 +1,34 @@
-# Mengaktifkan akun dan penyimpanan online JanjiKita
+# Konfigurasi Firebase JanjiKita
 
-Fitur akun dan simpan online sudah tersedia di antarmuka, tetapi belum akan aktif sebelum konfigurasi Firebase milik pemilik website dimasukkan.
+JanjiKita dapat digunakan tanpa akun dan menyimpan undangan di browser. Akun dan penyimpanan online menggunakan Firebase Authentication + Cloud Firestore. Konfigurasi Web App yang sebelumnya ada dipertahankan di `assets/app.js`.
 
-## 1. Buat project Firebase
-1. Buka https://console.firebase.google.com/ lalu buat project baru, misalnya `janjikita`.
-2. Tambahkan aplikasi Web (ikon `</>`) dan salin konfigurasi web Firebase.
-3. Buka Authentication > Sign-in method, aktifkan Email/Password.
-4. Buka Firestore Database, lalu buat database.
+## 1. Periksa project Firebase
 
-## 2. Pasang konfigurasi ke website
-Di repositori GitHub `abdulazis0000123-star/undangan`, buka `index.html`.
-Cari bagian:
-```js
-const FIREBASE_CONFIG={apiKey:"",authDomain:"",projectId:"",appId:""};
-```
-Isi nilai dari Firebase Web App Config, contoh bentuknya:
-```js
-const FIREBASE_CONFIG={
-  apiKey:"API_KEY_DARI_FIREBASE",
-  authDomain:"PROJECT_ID.firebaseapp.com",
-  projectId:"PROJECT_ID",
-  appId:"APP_ID_DARI_FIREBASE"
-};
-```
-Jangan menaruh service account key atau private key di website.
+1. Buka https://console.firebase.google.com/ dan pilih project website.
+2. Pastikan Authentication > Sign-in method > Email/Password aktif.
+3. Pada Authentication > Settings > Authorized domains, masukkan domain tempat website ditayangkan jika belum diizinkan.
+4. Pastikan Firestore Database sudah dibuat.
+5. Jika memindahkan website ke project Firebase lain, ganti `FIREBASE_CONFIG` pada `assets/app.js` sesuai konfigurasi Web App project tersebut.
 
-## 3. Pasang aturan keamanan Firestore
-Di Firebase Console > Firestore Database > Rules, salin seluruh isi file `firestore.rules` pada repositori ini, lalu klik Publish.
+Jangan menempatkan service account key, private key, atau kredensial admin dalam kode frontend.
 
-Aturan ini hanya mengizinkan pengguna yang login membaca dan mengubah koleksi undangan miliknya sendiri di `users/{uid}/invites`.
+## 2. Aturan Firestore
 
-## 4. Uji
-1. Buka website JanjiKita dan muat ulang.
-2. Tekan Masuk / Daftar, lalu buat akun dengan email dan kata sandi.
-3. Buat undangan, lanjut ke tahap Bagikan, lalu tekan Simpan di perangkat (saat login, tombol ini menyimpan ke Firestore).
-4. Buka Undangan Saya untuk melihat daftar undangan dari akun.
+Di Firebase Console > Firestore Database > Rules, cocokkan aturan dengan `firestore.rules` dalam repositori ini. Aturan membatasi akses pada `users/{uid}/invites/{inviteId}` hanya kepada pengguna yang login sebagai pemilik UID. Klik Publish jika aturan belum diterapkan.
 
-## Catatan
-- Sampai konfigurasi Firebase diisi dan rules dipublikasikan, akun/cloud save belum aktif. Website masih menyediakan penyimpanan lokal browser.
-- Link undangan publik saat ini membawa data undangan di parameter URL. Jangan masukkan data pribadi atau informasi sensitif ke undangan publik.
-- Foto publik harus menggunakan URL yang dapat diakses pengunjung.
+## 3. Menguji akun
+
+1. Buka website melalui domain yang diizinkan.
+2. Masuk atau buat akun dengan email dan kata sandi.
+3. Buat undangan, lanjutkan menuju tahap Bagikan, lalu klik **Simpan ke akun**.
+4. Buka **Undangan saya**. Pastikan undangan muncul dengan penanda Akun online.
+5. Edit dan simpan kembali; jumlah undangan tidak seharusnya bertambah.
+6. Keluar dari akun. Undangan lokal tetap tersedia, sedangkan undangan online hanya tersedia setelah masuk kembali.
+
+Undangan yang dibuat dan disimpan secara lokal tetap berada di browser itu, termasuk saat login. Pengeditan data lama menggunakan format yang sama dan tidak otomatis memindahkannya ke akun. Login/Firestore memerlukan koneksi dan konfigurasi yang benar.
+
+## 4. Tautan undangan pribadi
+
+Tautan tamu membawa salinan isi undangan di parameter URL `undangan` (bukan tautan ke dokumen Firestore). Parameter opsional `to` berisi nama penerima. Undangan dapat dibuka tanpa login, termasuk melalui tautan dari versi lama. Setelah undangan diedit, bagikan tautan baru karena tautan lama tidak ikut diperbarui. Jangan memasukkan data sensitif.
+
+Gunakan URL foto dan file audio publik yang diizinkan dan dapat dibuka oleh pengunjung. Konfirmasi kehadiran membuka WhatsApp; website ini belum memiliki database RSVP.
