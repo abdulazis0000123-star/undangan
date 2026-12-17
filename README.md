@@ -10,7 +10,7 @@ Tema ungu dan putih, navbar desktop mengambang dengan indikator halaman aktif, s
 
 ## Halaman dan navigasi
 
-Navbar membuka tampilan terpisah (bukan menggulir beranda). Rute berbasis hash dapat dibuka langsung di GitHub Pages tanpa server tambahan:
+Navbar membuka tampilan terpisah (bukan menggulir beranda). Sepuluh kategori memakai ikon vektor orisinal bergaya ungu, digunakan kembali pada pemilih acara di editor. ID elemen halaman terpisah dari slug rute agar browser tidak mencoba menggulir ke anchor dan menutupi judul di bawah navbar. Rute berbasis hash dapat dibuka langsung di GitHub Pages tanpa server tambahan:
 
 - `#beranda` atau URL utama: beranda.
 - `#acara`: pilihan jenis acara.
