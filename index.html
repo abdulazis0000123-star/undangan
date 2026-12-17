@@ -8,6 +8,7 @@
   <meta name="description" content="Buat undangan digital untuk setiap momen. Pilih desain, isi detail, dan bagikan ke orang tersayang.">
   <title>JanjiKita — Undangan digital untuk setiap momen</title>
   <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="assets/templates.css">
 </head>
 <body>
   <a class="skip" href="#main">Lewati ke konten</a>
@@ -50,12 +51,8 @@
           </div>
           <div class="hero-visual" aria-hidden="true">
             <div class="visual-halo"></div>
-            <div class="sample-card sample-back">
-              <span class="sample-ornament">✧</span><small>YOU ARE INVITED</small><strong>R &amp; A</strong><span>12 — 06 — 2027</span>
-            </div>
-            <div class="sample-card sample-front">
-              <span class="sample-ornament">❦</span><small>THE WEDDING OF</small><strong>Alya<br><i>&amp;</i><br>Rizky</strong><span class="sample-rule"></span><span>Sabtu, 12 Juni 2027</span><span class="sample-button">Buka undangan</span>
-            </div>
+            <div class="sample-card sample-back" id="heroTemplateBack"></div>
+            <div class="sample-card sample-front" id="heroTemplateFront"></div>
             <div class="visual-caption"><span class="live-dot"></span> Pratinjau desain</div>
           </div>
         </div>
@@ -66,7 +63,8 @@
       </section>
       <section class="section theme-section" id="tema">
         <div class="container">
-          <div class="section-heading"><div><p class="eyebrow">KOLEKSI DESAIN</p><h2>Temukan gaya favoritmu.</h2></div><p>Dari romantis dan lembut sampai klasik berkelas. Pilih tema yang paling mencerminkan acaramu.</p></div>
+          <div class="section-heading"><div><p class="eyebrow">KOLEKSI DESAIN</p><h2>Temukan gaya favoritmu.</h2></div><p>12 desain orisinal, dari floral watercolor hingga editorial modern. Lihat contoh undangan sebelum memilih.</p></div>
+          <div class="template-toolbar"><div class="theme-filters" id="themeFilters" aria-label="Kategori template"></div><span class="template-count" id="themeCount" aria-live="polite"></span></div>
           <div class="theme-grid" id="themeGrid"></div>
         </div>
       </section>
@@ -89,7 +87,7 @@
         </div>
         <div class="builder-layout">
           <section class="panel editor-panel" aria-label="Editor undangan" id="stage"></section>
-          <aside class="panel preview-panel" id="previewPanel"><div class="preview-header"><div><span class="live-dot"></span> Pratinjau langsung</div><button type="button" class="text-button" id="previewToggle" aria-pressed="true">Sembunyikan</button></div><div id="preview" class="preview-frame"></div></aside>
+          <aside class="panel preview-panel" id="previewPanel"><div class="preview-header"><div><span class="live-dot"></span> Pratinjau langsung</div><button type="button" class="text-button" id="previewToggle" aria-pressed="true">Sembunyikan</button></div><div class="preview-tabs" aria-label="Bagian pratinjau"><button type="button" id="previewCover" aria-pressed="true">Sampul</button><button type="button" id="previewDetails" aria-pressed="false">Isi undangan</button></div><div id="preview" class="preview-frame"></div></aside>
         </div>
       </div>
     </section>
@@ -103,6 +101,18 @@
     </section>
   </main>
   <section id="guest" class="guest" hidden aria-label="Undangan tamu"></section>
+  <dialog class="dialog template-dialog" id="templateModal" aria-labelledby="templateDialogTitle">
+    <div class="template-dialog-layout">
+      <div id="templateDialogPreview" class="template-dialog-preview"></div>
+      <div class="template-dialog-info">
+        <div class="dialog-heading"><span class="theme-category" id="templateDialogCategory"></span><button class="icon-button" id="templateClose" aria-label="Tutup pratinjau" type="button">×</button></div>
+        <h2 id="templateDialogTitle"></h2><p class="muted" id="templateDialogDescription"></p>
+        <p class="template-demo-note">Nama, tanggal, dan isi mengikuti detail yang kamu masukkan di editor. Contoh ini menggunakan data fiktif.</p>
+        <button class="button primary full" id="templateUse" type="button">Gunakan template ini</button>
+        <a class="button outline full" id="templateDemoLink" target="_blank" rel="noopener noreferrer">Buka demo undangan ↗</a>
+      </div>
+    </div>
+  </dialog>
   <dialog class="dialog" id="accountModal" aria-labelledby="authTitle">
     <form id="authForm">
       <div class="dialog-heading"><div><p class="eyebrow">AKUN JANJIKITA</p><h2 id="authTitle">Masuk</h2></div><button type="button" class="icon-button" id="closeAccount" aria-label="Tutup">×</button></div>
