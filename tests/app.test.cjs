@@ -19,6 +19,7 @@ function app() {
     document:{getElementById:element},window:{},
     location:{origin:'https://example.com',pathname:'/undangan/'}
   });
+  vm.runInContext(fs.readFileSync(path.join(__dirname,'../assets/features.js'),'utf8'),context);
   const source = fs.readFileSync(path.join(__dirname,'../assets/app.js'),'utf8');
   // Test browser-independent helpers without starting the actual UI.
   vm.runInContext(source.replace(/\ninit\(\);\s*$/,'\n'),context);
@@ -118,4 +119,99 @@ test('real cover renders escaped personalization without fake second name',()=>{
   assert(!html.includes("<img src=x"));
   assert(!html.includes("Nama kedua"));
   assert(html.includes("01 · 07 · 2028"));
+});
+
+test('privacy: snapshot strips guest list, publication identifiers and disabled gift details',()=>{
+  const {run}=app();
+  run("data={...fresh(),name1:'Alya',publishedId:'abcdefghijklmnop',publishedActive:true,guests:[{id:'abcdefghijklmnop',name:'Tamu rahasia',status:'hadir'}],extras:{...freshExtras(),gifts:[{bank:'Bank privat',holder:'Alya',number:'112233'}]}}");
+  const result=JSON.parse(run("JSON.stringify(publicData(data))"));
+  assert(!('guests' in result));assert(!('publishedId' in result));assert(!('publishedActive' in result));assert(!JSON.stringify(result).includes('112233'));
+  run("data.extras.giftEnabled=true");
+  assert.equal(run("decodeInvite(encodeInvite(data)).extras.gifts[0].number"),'112233');
+  assert.equal(run("decodeInvite(encodeInvite(data)).guests.length"),0);
+  assert.equal(run("decodeInvite(encodeInvite(data)).publishedActive"),false);
+});
+test('optional module caps, escaped strings, valid photo URLs and output for all 12 styles',()=>{
+  const {run}=app();
+  run("data={...fresh(),name1:'Alya',date:'2028-06-12',venue:'Aula',extras:{...freshExtras(),parent1:'<script>alert(1)</script>',portrait1:'javascript:alert(1)',events:[{title:'Akad',date:'2028-06-12',time:'09:00',venue:'Aula',map:'https://maps.example.com/'},{title:'Rusak',date:'bad'}],gallery:Array.from({length:20},()=>({url:'https://example.com/foto.png',caption:'<img src=x>'})),story:[{date:'2022',title:'Bertemu',text:'Kenangan'}],giftEnabled:true,gifts:[{bank:'Bank',holder:'Alya',number:'123'}]}}");
+  assert.equal(run("cleanData(data).extras.gallery.length"),8);
+  assert.equal(run("cleanData(data).extras.portrait1"),'');
+  assert.equal(run("cleanData(data).extras.events[1].date"),'');
+  assert.equal(run("guestModules(fresh())"),'');
+  for(const id of JSON.parse(run("JSON.stringify(THEMES.map(t=>t[0]))"))){
+    const html=run("invitationHtml({...data,theme:"+JSON.stringify(id)+"})");
+    for(const section of ['Rangkaian acara','Galeri momen','Kisah kami','Amplop digital','Mempelai'])assert(html.includes(section),section);
+    assert(html.includes('&lt;script&gt;'));assert(html.includes('&lt;img src=x&gt;'));assert(!html.includes('javascript:'));assert(!html.includes('<script>'));
+  }
+});
+test('countdown uses Indonesian timezone and advances to next scheduled event',()=>{
+  const {run}=app();
+  run("data={...fresh(),date:'2028-01-01',extras:{...freshExtras(),timezone:'WITA',startTime:'09:30',events:[{title:'Resepsi',date:'2028-01-01',time:'13:30',venue:'Aula'}]}}");
+  assert.equal(run("eventMoment('2028-01-01','09:30','WITA')"),Date.parse('2028-01-01T01:30:00Z'));
+  assert.equal(run("eventMoment('2028-01-01','09:30','WIT')"),Date.parse('2028-01-01T00:30:00Z'));
+  assert.equal(run("countdownMoment(data,Date.parse('2028-01-01T01:00:00Z'))"),Date.parse('2028-01-01T01:30:00Z'));
+  assert.equal(run("countdownMoment(data,Date.parse('2028-01-01T02:00:00Z'))"),Date.parse('2028-01-01T05:30:00Z'));
+});
+test('public link has stable short ID and per-guest identity only for active publications',()=>{
+  const {run}=app();
+  run("data={...fresh(),name1:'Alya',publishedId:'abcdefghijklmnopqrst',publishedActive:true}");
+  const url=new URL(run("sharingLink(data,'Bapak Sari','ABCDEFGHIJKLMNOPQRST')"));
+  assert.equal(url.searchParams.get('invite'),'abcdefghijklmnopqrst');
+  assert.equal(url.searchParams.get('to'),'Bapak Sari');assert.equal(url.searchParams.get('gid'),'ABCDEFGHIJKLMNOPQRST');
+  assert(!url.searchParams.has('undangan'));
+  run("data.publishedActive=false");
+  const snapshot=new URL(run("sharingLink(data,'Bapak Sari','ABCDEFGHIJKLMNOPQRST')"));
+  assert(snapshot.searchParams.has('undangan'));assert(!snapshot.searchParams.has('gid'));
+});
+test('publication is atomic, owner-scoped and separates public from private data (mock)',async()=>{
+  const {run,context}=app(),operations=[];
+  context.confirm=()=>true;
+  context.window.firebase={firestore:{FieldValue:{serverTimestamp:()=>42}}};
+  const privateCollection={doc:(id='privateDoc123')=>({id,path:'users/owner/invites/'+id})};
+  const privateUser={collection(name){assert.equal(name,'invites');return privateCollection;}};
+  context.fakeDb={
+    collection(name){
+      if(name==='users')return {doc(uid){assert.equal(uid,'owner');return privateUser;}};
+      assert.equal(name,'publishedInvites');return {doc:(id='abcdefghijklmnopqrst')=>({id,path:'publishedInvites/'+id})};
+    },
+    batch(){return {set(ref,payload,options){operations.push({ref,payload,options})},async commit(){operations.push({committed:true})}}}
+  };
+  run("activeView='builder';stage=4;renderStage=()=>{};currentUser={uid:'owner'};fbDb=fakeDb;data={...fresh(),name1:'Alya',date:'2028-06-12',venue:'Aula',guests:[{id:'ABCDEFGHIJKLMNO',name:'Rahasia',status:'belum'}]}");
+  await run("publishOnline()");
+  assert.equal(operations.length,3);
+  assert.equal(operations[0].ref.path,'users/owner/invites/privateDoc123');
+  assert.equal(operations[0].payload.guests[0].name,'Rahasia');
+  assert.equal(operations[0].payload.publishedActive,true);
+  assert.equal(operations[1].ref.path,'publishedInvites/abcdefghijklmnopqrst');
+  assert.equal(operations[1].payload.ownerUid,'owner');assert.equal(operations[1].payload.inviteId,'privateDoc123');
+  assert(!('guests' in operations[1].payload.content));assert(operations[2].committed);
+  assert.equal(run("data.publishedActive"),true);
+  await run("publishOnline()");
+  assert.equal(operations[4].ref.path,operations[1].ref.path);
+});
+test('RSVP form correctly chooses private online response, WhatsApp or disabled mode',()=>{
+  const {run}=app();
+  assert(run("rsvpHtml({...fresh(),phone:'08123456789'},'Nama','')").includes('Kirim melalui WhatsApp'));
+  assert(run("rsvpHtml(fresh(),'Nama','abcdefghijklmnopqrst')").includes('Kirim konfirmasi'));
+  assert(run("rsvpHtml({...fresh(),extras:{rsvpEnabled:false}},'Nama','abcdefghijklmnopqrst')")==='');
+  assert(run("rsvpHtml(fresh(),'Nama','')").includes('belum tersedia'));
+  assert(run("rsvpHtml(fresh(),'<x>','abcdefghijklmnopqrst')").includes('&lt;x&gt;'));
+});
+test('private guests capped, deduplicated and malformed records rejected; CSV formulas neutralized',()=>{
+  const {run}=app();
+  assert.equal(run("cleanGuests([{id:'abcdefghijklmnop',name:'A',status:'bad'},{id:'abcdefghijklmnop',name:'Duplicate'},{id:'x',name:'Bad'}]).length"),1);
+  assert.equal(run("cleanGuests([{id:'abcdefghijklmnop',name:'A',status:'bad'}])[0].status"),'belum');
+  assert.equal(run("csvCell('=SUM(1,1)')"),'"\'=SUM(1,1)"');
+  assert.equal(run("csvCell('He said \"yes\"')"),'"He said ""yes"""');
+});
+test('vendored QR generates local matrix with finder patterns and supports long ASCII URLs',()=>{
+  const context=vm.createContext({window:{}});
+  vm.runInContext(fs.readFileSync(path.join(__dirname,'../assets/qr.js'),'utf8'),context);
+  for(const link of ['https://example.com/undangan/?invite=abcdefghijklmnopqrst','https://example.com/?undangan='+'A'.repeat(1800)]){
+    const matrix=context.window.JanjiQR(link),size=matrix.length;
+    assert(size>=21&&size<=177&&(size-21)%4===0);
+    assert(matrix.every(row=>row.length===size&&row.every(x=>typeof x==='boolean')));
+    for(let i=0;i<7;i++){assert(matrix[0][i]);assert(matrix[i][0]);assert(matrix[0][size-7+i]);assert(matrix[size-1][i]);}
+    assert(matrix[3][3]);assert.equal(matrix[1][1],false);
+  }
 });
