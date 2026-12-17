@@ -101,21 +101,39 @@ function closeMenu() {
   $('menuBtn').setAttribute('aria-expanded','false');
   $('menuBtn').setAttribute('aria-label','Buka menu');
 }
+// Hash-based routes work on static GitHub Pages and preserve old #tema links.
+const PAGE_ROUTES={home:'beranda',acara:'acara',tema:'tema',fitur:'fitur',dashboard:'undangan',builder:'buat'};
+const PAGE_TITLES={home:'Beranda',acara:'Jenis acara',tema:'Koleksi template',fitur:'Fitur',dashboard:'Undangan saya',builder:'Buat undangan'};
+let builderInitialized=false,builderReturnPage='home';
+function pageForHash(hash){
+  const slug=String(hash||'').replace(/^#/, '').toLowerCase();
+  if(!slug||slug==='main'||slug==='home')return 'home';
+  return Object.keys(PAGE_ROUTES).find(name=>PAGE_ROUTES[name]===slug)||null;
+}
 function setNavCurrent(name){
-  document.querySelectorAll('[data-nav]').forEach(el=>{if(el.dataset.nav===name)el.setAttribute('aria-current',['home','builder','dashboard'].includes(name)?'page':'location');else el.removeAttribute('aria-current');});
+  document.querySelectorAll('[data-nav]').forEach(el=>{if(el.dataset.nav===name)el.setAttribute('aria-current','page');else el.removeAttribute('aria-current');});
 }
-function syncNavigation(){
-  if(activeView!=='home')return;
-  let current='home';const limit=window.innerWidth<=1030?120:154;
-  for(const name of ['acara','tema','fitur'])if($(name).getBoundingClientRect().top<=limit)current=name;
-  setNavCurrent(current);
+function view(name,mode='push'){
+  if(!Object.hasOwn(PAGE_ROUTES,name))name='home';
+  activeView=name;
+  for(const id of Object.keys(PAGE_ROUTES))$(id).hidden=id!==name;
+  closeMenu();setNavCurrent(name);
+  document.title=PAGE_TITLES[name]+' — JanjiKita Studio';
+  const hash='#'+PAGE_ROUTES[name];
+  if(mode!=='none'&&location.hash!==hash)window.history[mode==='replace'?'replaceState':'pushState'](null,'',hash);
+  window.scrollTo({top:0,behavior:'instant'});
 }
-function view(name, scroll=true) {
-  activeView = name;
-  for (const id of ['home','builder','dashboard']) $(id).hidden = id !== name;
-  closeMenu();
-  setNavCurrent(name);
-  if (scroll) window.scrollTo({top:0,behavior:'instant'});
+function navigatePage(name,mode='push'){
+  if(name==='builder'){
+    if(!builderInitialized)return startNew({},1,mode);
+    view('builder',mode);
+  }else if(name==='dashboard')return showDashboard(mode);
+  else view(name,mode);
+}
+function handleLocation(initial=false){
+  const found=pageForHash(location.hash),name=found||'home';
+  if(!initial&&found&&activeView===name)return;
+  navigatePage(name,found?'none':'replace');
 }
 function sampleData(t) {
   return {...fresh(),...t[5],theme:t[0],date:'2027-06-12',time:'10.00 WIB',venue:'Aula Taman Aruna',address:'Bandung, Jawa Barat'};
@@ -189,7 +207,7 @@ function renderHome() {
   renderThemeGrid();
   $('heroTemplateBack').innerHTML=themeArt(themeFor('lav'));
   $('heroTemplateFront').innerHTML=themeArt(themeFor('pearl-vow'));
-  $('eventGrid').addEventListener('click',e => {const button=e.target.closest('[data-event]');if(button)startNew({event:button.dataset.event});});
+  $('eventGrid').addEventListener('click',e => {const button=e.target.closest('[data-event]');if(button)startNew({event:button.dataset.event},2);});
   $('themeFilters').addEventListener('click',e=>{const button=e.target.closest('[data-category]');if(button){selectedCategory=button.dataset.category;renderThemeGrid();$('themeFilters').querySelector('[aria-pressed="true"]')?.focus();}});
   $('themeGrid').addEventListener('click',e=>{
     const demo=e.target.closest('[data-demo]');if(demo){openTemplateDemo(demo.dataset.demo);return;}
@@ -198,21 +216,23 @@ function renderHome() {
   $('templateClose').addEventListener('click',()=>$('templateModal').close());
   $('templateUse').addEventListener('click',()=>{if(!modalTheme)return;$('templateModal').close();applyTheme(modalTheme[0]);});
 }
-function startNew(overrides={},step=1) {
+function startNew(overrides={},step=1,mode='push') {
   data = {...fresh(),...overrides};
   if(!overrides.theme)data.theme=recommendedTheme(data.event);
   showAllThemes=false;
   editing = null;
-  openBuilder(step);
+  openBuilder(step,mode);
 }
-function openBuilder(step=1) {
+function openBuilder(step=1,mode='push') {
+  if(activeView!=='builder')builderReturnPage=Object.hasOwn(PAGE_ROUTES,activeView)?activeView:'home';
+  builderInitialized=true;
   $('builderTitle').textContent = editing ? 'Edit undangan' : 'Buat undanganmu';
   $('builderSubtitle').textContent = editing ? 'Perbarui detail undangan yang sudah tersimpan.' : 'Sesuaikan undanganmu hingga siap dibagikan.';
   previewMode='cover';
   $('preview').hidden = false;
   $('previewToggle').setAttribute('aria-pressed','true');
   $('previewToggle').textContent='Sembunyikan';
-  view('builder');
+  view('builder',mode);
   renderStage(step);
 }
 function setStage(n) {
@@ -424,7 +444,7 @@ async function saveInvite() {
   }catch(e){console.warn('Simpan undangan gagal',e);toast('Gagal menyimpan undangan. Periksa akun, koneksi, dan penyimpanan browser.');}
   finally{saving=false;if(button.isConnected){button.disabled=false;button.textContent=editing?'Simpan perubahan':currentUser&&fbDb?'Simpan ke akun':'Simpan di perangkat';}}
 }
-async function showDashboard() {view('dashboard');await renderSaved();}
+async function showDashboard(mode='push') {view('dashboard',mode);await renderSaved();}
 async function renderSaved() {
   const version=++dashboardVersion;
   const userAtStart=currentUser;
@@ -575,16 +595,23 @@ function init() {
     catch{guestMode();$('guest').className='guest theme-minimal';$('guest').innerHTML='<div class="guest-error"><h1>Undangan tidak dapat dibuka</h1><p>Tautan mungkin tidak lengkap atau sudah rusak. Minta pengirim membagikan tautannya kembali.</p><a class="guest-button" href="'+esc(location.pathname)+'">Ke JanjiKita</a></div>';}
   }else{
     renderHome();initFirebase();
-    let navFrame=0;window.addEventListener('scroll',()=>{if(!navFrame)navFrame=requestAnimationFrame(()=>{navFrame=0;syncNavigation();});},{passive:true});
-    syncNavigation();
+    if('scrollRestoration' in window.history)window.history.scrollRestoration='manual';
+    window.addEventListener('popstate',()=>handleLocation());
+    window.addEventListener('hashchange',()=>handleLocation());
+    handleLocation(true);
     document.addEventListener('click',e=>{
-      const btn=e.target.closest('[data-go]');
-      if(btn){e.preventDefault();if(btn.dataset.go==='home')view('home');if(btn.dataset.go==='dashboard')showDashboard();if(btn.dataset.go==='new')startNew();}
-      const link=e.target.closest('[data-section]');
-      if(link){e.preventDefault();view('home',false);setNavCurrent(link.dataset.section);$(link.dataset.section).scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});}
+      const skip=e.target.closest('.skip');
+      if(skip){e.preventDefault();$('main').focus();return;}
+      if(e.defaultPrevented||e.button!==0||e.ctrlKey||e.metaKey||e.altKey||e.shiftKey)return;
+      const control=e.target.closest('[data-go],[data-section]');
+      if(!control)return;
+      const target=control.dataset.go||control.dataset.section;
+      e.preventDefault();
+      if(target==='new')startNew();
+      else if(Object.hasOwn(PAGE_ROUTES,target))navigatePage(target);
     });
     $('menuBtn').addEventListener('click',()=>{if(!$('mobileMenu').hidden){closeMenu();return;}$('mobileMenu').hidden=false;$('menuBtn').setAttribute('aria-expanded','true');$('menuBtn').setAttribute('aria-label','Tutup menu');});
-    $('leaveBuilder').addEventListener('click',()=>editing?showDashboard():view('home'));
+    $('leaveBuilder').addEventListener('click',()=>navigatePage(editing?'dashboard':builderReturnPage));
     $('previewCover').addEventListener('click',()=>{previewMode='cover';$('preview').hidden=false;$('previewToggle').textContent='Sembunyikan';$('previewToggle').setAttribute('aria-pressed','true');updatePreview();});
     $('previewDetails').addEventListener('click',()=>{previewMode='details';$('preview').hidden=false;$('previewToggle').textContent='Sembunyikan';$('previewToggle').setAttribute('aria-pressed','true');updatePreview();});
     $('previewToggle').addEventListener('click',()=>{$('preview').hidden=!$('preview').hidden;$('previewToggle').textContent=$('preview').hidden?'Tampilkan':'Sembunyikan';$('previewToggle').setAttribute('aria-pressed',String(!$('preview').hidden));});
