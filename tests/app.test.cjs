@@ -286,8 +286,8 @@ test('route markup keeps the six views separate and every mobile navbar destinat
 test('glass stylesheet and responsive navigation are wired with release-versioned assets',()=>{
   const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
   const css=fs.readFileSync(path.join(__dirname,'../assets/studio-glass.css'),'utf8');
-  assert(html.includes('assets/studio-glass.css?v=studio-navigation-6'));
-  assert(html.includes('assets/app.js?v=studio-navigation-6'));
+  assert(html.includes('assets/studio-glass.css?v=studio-adaptive-7'));
+  assert(html.includes('assets/app.js?v=studio-adaptive-7'));
   assert(html.includes('class="navigation"')&&html.includes('class="bottom-navbar"'));
   assert(css.includes('backdrop-filter:blur')&&css.includes('prefers-reduced-motion'));
   assert(css.includes('--accent:#7445b4'));
@@ -339,4 +339,62 @@ test('all primary, mobile and quick navigation links use accessible matching vec
   const css=fs.readFileSync(path.join(__dirname,'../assets/studio-glass.css'),'utf8');
   assert(css.includes('.bottom-navbar .nav-icon{width:25px;height:25px}'));
   assert(css.includes('.menu-button[aria-expanded="true"] .menu-close-icon{display:block}'));
+});
+
+test('detail form adapts all ten events with event-specific identity, profile, agenda and optional second names',()=>{
+  const {run}=app();
+  const samples=[
+    ['Pernikahan','Nama mempelai pertama','Nama orang tua mempelai pertama','Nama orang tua mempelai kedua','Akad, resepsi'],
+    ['Ulang Tahun','Nama yang berulang tahun','Usia yang dirayakan','Nama orang tua / tuan rumah','tiup lilin'],
+    ['Aqiqah','Nama anak','Nama ayah','Nama ibu','Tasyakuran'],
+    ['Khitanan','Nama anak yang dikhitan','Nama ayah','Nama ibu','Walimatul khitan'],
+    ['Wisuda','Nama wisudawan/wisudawati','Sekolah / universitas','Program studi / gelar / angkatan','Prosesi wisuda'],
+    ['Syukuran','Nama keluarga / tuan rumah','Nama anggota keluarga / penyelenggara','Alasan syukuran','Doa bersama'],
+    ['Perayaan','Nama penyelenggara / komunitas','Tema perayaan','Komunitas / organisasi','Pembukaan'],
+    ['Peresmian','Nama usaha / instansi yang diresmikan','Nama pemilik / penanggung jawab','Bidang usaha / instansi','potong pita'],
+    ['Pengajian','Nama majelis / penyelenggara','Nama penceramah / ustaz','Tema kajian','kajian'],
+    ['Acara Custom','Nama penyelenggara / peserta utama','Nama penyelenggara / narahubung','Tema / tujuan acara','Agenda sesuai kebutuhan']
+  ];
+  for(const [event,name,meta1,meta2,schedule] of samples){
+    run("data={...fresh(),event:"+JSON.stringify(event)+"}");
+    const html=run("detailFormHtml()");
+    for(const label of [name,meta1,meta2,schedule,'Judul undangan (opsional)','Waktu &amp; lokasi','RSVP & ucapan'])assert(html.includes(label),event+' / '+label);
+    assert.equal(html.includes('name="name2"'),event==='Pernikahan',event);
+    assert(html.includes('name="date"')&&html.includes('name="venue"'));
+    assert(run("rowHtml('events',{},data.event)").includes('placeholder="'+run("esc(eventDetailSpec(data.event).scheduleExample)")+'"'));
+  }
+});
+test('single-person event metadata reaches guest profile and snapshot, safely escaped and using existing schema',()=>{
+  const {run}=app();
+  run("data={...fresh(),event:'Wisuda',name1:'Nadia',extras:{...freshExtras(),parent1:'Universitas <Demo>',parent2:'Sarjana Teknik',bio1:'Terima kasih',story:[{title:'Lulus',date:'2027',text:'Selesai'}]}}");
+  const html=run("guestModules(decodeInvite(encodeInvite(data)))");
+  for(const text of ['Wisudawan/wisudawati','Universitas &lt;Demo&gt;','Sarjana Teknik','Terima kasih','Perjalanan pendidikan'])assert(html.includes(text),text);
+  assert.equal((html.match(/class="profile-card"/g)||[]).length,1);
+  assert(!html.includes('<Demo>'));
+  assert.equal(run("decodeInvite(encodeInvite(data)).extras.parent2"),'Sarjana Teknik');
+  run("data={...data,name2:'Bima',extras:{...data.extras,bio2:'Profil kedua'}}");
+  assert(run("detailFormHtml()").includes('name="name2"'));
+  assert(run("guestModules(data)").includes('Profil kedua'));
+  assert.equal((run("guestModules(data)").match(/class="profile-card"/g)||[]).length,2);
+});
+test('changing an existing event requires confirmation and preserves shared details and custom message',()=>{
+  const {run,context}=app();
+  run("data={...fresh(),event:'Pernikahan',eventTitle:'Pernikahan A & B',name1:'A',name2:'B',date:'2028-06-12',venue:'Aula',message:'Pesan khusus',extras:{...freshExtras(),parent1:'Ayah A',events:[{title:'Agenda',date:'2028-06-12',venue:'Aula'}]}}");
+  context.confirm=()=>false;
+  assert.equal(run("switchEvent('Wisuda')"),false);
+  assert.equal(run("data.name2"),'B');
+  context.confirm=()=>true;
+  assert.equal(run("switchEvent('Wisuda')"),true);
+  assert.equal(run("data.event"),'Wisuda');
+  assert.equal(run("data.name1"),'');
+  assert.equal(run("data.name2"),'');
+  assert.equal(run("data.eventTitle"),'');
+  assert.equal(run("data.extras.parent1"),'');
+  assert.equal(run("data.date"),'2028-06-12');
+  assert.equal(run("data.venue"),'Aula');
+  assert.equal(run("data.message"),'Pesan khusus');
+  assert.equal(run("data.extras.events.length"),1);
+  run("data={...fresh(),message:eventDetailSpec('Pernikahan').message}");
+  assert.equal(run("switchEvent('Aqiqah')"),true);
+  assert.equal(run("data.message"),run("eventDetailSpec('Aqiqah').message"));
 });
