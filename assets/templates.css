@@ -260,3 +260,89 @@
 @media(prefers-reduced-motion:reduce){.premium-card,.cover-cta{transition:none!important}}
 
 @supports not (font-size:1cqw){.cover-thumb{--cover-name-size:26px;--cover-small-size:9px;--cover-date-size:10px;--cover-gap:5px;--cover-mark-size:32px}.cover-editor,.cover-demo{--cover-name-size:38px;--cover-small-size:11px;--cover-date-size:14px;--cover-gap:9px;--cover-mark-size:46px}.guest .cover-guest{--cover-name-size:48px;--cover-small-size:12px;--cover-date-size:15px;--cover-mark-size:50px;--cover-gap:9px}.premium-invite .invite-intro h2,.guest-body .premium-invite .invite-intro h2{font-size:38px}.pick-card .cover-thumb .cover-names{font-size:19px}.pick-card .cover-thumb .cover-kicker{font-size:8px}}
+
+/* Studio collection II: 20 purpose-built stationery designs, rendered from
+   editable HTML and original CSS compositions (no third-party artwork). */
+.theme-pearl-vow{--theme-bg:#f8f2e7;--theme-ink:#6f533c;--theme-accent:#8b6b44;--theme-button:#fff;--cover-heading:var(--inv-serif);--cover-name-style:italic;--cover-outline:1px solid #c4a676;--frame:48% 48% 8px 8px;--cover-art:radial-gradient(ellipse at 50% 44%,#fff9f0 0 58%,#e8d9bc 100%)}
+.theme-noir-vow{--theme-bg:#211e26;--theme-ink:#f2ddba;--theme-accent:#e9cf9d;--theme-button:#302530;--cover-heading:var(--inv-serif);--cover-outline:1px solid #c2a06d;--frame:0;--cover-art:linear-gradient(135deg,#342b3c,#211e26 48%,#292631)}
+.theme-candy-party{--theme-bg:#fff4eb;--theme-ink:#69355b;--theme-accent:#9f487b;--theme-button:#fff;--cover-heading:var(--inv-sans);--cover-outline:none;--frame:18px;--cover-art:linear-gradient(145deg,#fff2e4,#fce8f0)}
+.theme-starlight-party{--theme-bg:#262347;--theme-ink:#ffe6ba;--theme-accent:#eed5ad;--theme-button:#282341;--cover-heading:var(--inv-serif);--cover-name-style:italic;--cover-outline:1px solid #bcb2dd;--frame:18px;--cover-art:radial-gradient(ellipse at 45% 10%,#514577,#262347 65%)}
+.theme-little-moon{--theme-bg:#eaf2f9;--theme-ink:#34546f;--theme-accent:#456b90;--theme-button:#fff;--cover-heading:var(--inv-serif);--cover-outline:1px solid #a5bacf;--frame:48% 48% 12px 12px;--cover-art:linear-gradient(180deg,#dce8f4,#f7f8fc 75%)}
+.theme-blush-baby{--theme-bg:#fceee9;--theme-ink:#784d55;--theme-accent:#a06471;--theme-button:#fff;--cover-heading:var(--inv-serif);--cover-name-style:italic;--cover-outline:2px dashed #c99d9c;--frame:24% 24% 16px 16px;--cover-art:radial-gradient(ellipse at 50% 35%,#fff8f2,#f4dad8 95%)}
+.theme-safari-hero{--theme-bg:#f2ecd8;--theme-ink:#365b3b;--theme-accent:#4a704d;--theme-button:#fff;--cover-heading:var(--inv-sans);--cover-outline:none;--frame:20px;--cover-art:linear-gradient(155deg,#f7efdc,#e5e7ce)}
+.theme-royal-boys{--theme-bg:#203e65;--theme-ink:#ffe7b9;--theme-accent:#eac998;--theme-button:#183452;--cover-heading:var(--inv-serif);--cover-outline:2px solid #c7a86d;--frame:0;--cover-art:linear-gradient(135deg,#325783,#1d355b 65%)}
+.theme-honors{--theme-bg:#fff5e0;--theme-ink:#6c2639;--theme-accent:#84384c;--theme-button:#fff;--cover-heading:var(--inv-serif);--cover-outline:1px solid #ac8651;--frame:4px;--cover-art:linear-gradient(180deg,#efe0c3,#fff8e9 26%,#fff5e0 76%,#efe0c3)}
+.theme-future-class{--theme-bg:#eaf0ff;--theme-ink:#183c85;--theme-accent:#214bb2;--theme-button:#fff;--cover-heading:var(--inv-sans);--cover-outline:none;--frame:0;--cover-art:linear-gradient(140deg,#eaf0ff,#dce6ff)}
+.theme-home-haven{--theme-bg:#f0ebd9;--theme-ink:#4b5333;--theme-accent:#5d693f;--theme-button:#fff;--cover-heading:var(--inv-serif);--cover-outline:1px solid #a5a07d;--frame:45% 45% 6px 6px;--cover-art:radial-gradient(ellipse at 50% 44%,#f8f4e5,#e8e2cd)}
+.theme-harvest-table{--theme-bg:#f7ead9;--theme-ink:#753e2e;--theme-accent:#92513b;--theme-button:#fff;--cover-heading:var(--inv-serif);--cover-outline:1px solid #b47f62;--frame:6px;--cover-art:repeating-linear-gradient(90deg,#98704b12 0 1px,transparent 1px 6px),linear-gradient(180deg,#f1debd,#fbf1df)}
+.theme-fiesta{--theme-bg:#fff3cd;--theme-ink:#422d53;--theme-accent:#6a4179;--theme-button:#fff;--cover-heading:var(--inv-sans);--cover-outline:none;--frame:8px;--cover-art:linear-gradient(145deg,#fff0ca,#fff8df)}
+.theme-gilded-night{--theme-bg:#3c273a;--theme-ink:#f4dfbc;--theme-accent:#e5bd81;--theme-button:#38293b;--cover-heading:var(--inv-serif);--cover-outline:1px solid #b89569;--frame:5px;--cover-art:radial-gradient(ellipse at 50% 0%,#68425a,#342638 65%)}
+.theme-opening-line{--theme-bg:#f3f2ec;--theme-ink:#252b31;--theme-accent:#33454d;--theme-button:#fff;--cover-heading:var(--inv-sans);--cover-outline:none;--frame:0;--cover-art:linear-gradient(135deg,#f8f8f3,#e0e2e0)}
+.theme-ribbon-launch{--theme-bg:#f4e8de;--theme-ink:#6b242a;--theme-accent:#9a363e;--theme-button:#fff;--cover-heading:var(--inv-serif);--cover-outline:1px solid #b88f78;--frame:0;--cover-art:linear-gradient(145deg,#fef7ec,#ead6ca)}
+.theme-safiya{--theme-bg:#1f423e;--theme-ink:#f8e7b8;--theme-accent:#e6c67c;--theme-button:#1f423e;--cover-heading:var(--inv-serif);--cover-outline:1px solid #c6a865;--frame:48% 48% 1px 1px;--cover-art:radial-gradient(ellipse at 50% 23%,#3c6458,#1f423e 70%)}
+.theme-sand-mihrab{--theme-bg:#f3e7d0;--theme-ink:#71573b;--theme-accent:#846944;--theme-button:#fff;--cover-heading:var(--inv-serif);--cover-outline:1px solid #baa17b;--frame:48% 48% 2px 2px;--cover-art:linear-gradient(135deg,#e5d3b2,#fbf3df 60%)}
+.theme-atelier-grid{--theme-bg:#ede9e3;--theme-ink:#373444;--theme-accent:#4b455c;--theme-button:#fff;--cover-heading:var(--inv-sans);--cover-outline:none;--frame:0;--cover-art:linear-gradient(130deg,#f2efea,#ddd9d5)}
+.theme-aurora{--theme-bg:#ede9f5;--theme-ink:#503c68;--theme-accent:#755285;--theme-button:#fff;--cover-heading:var(--inv-serif);--cover-name-style:italic;--cover-outline:1px solid #a49bb7;--frame:25% 25% 20px 20px;--cover-art:radial-gradient(ellipse at 12% 12%,#a7d9e6a0,transparent 60%),radial-gradient(ellipse at 93% 95%,#f3b7c9bc,transparent 67%),linear-gradient(135deg,#e6e2fb,#f9f1ef)}
+
+/* Pearl arches and Deco geometry */
+.theme-pearl-vow.template-cover::after{inset:8%;border:1px solid #b99a6f;border-radius:48% 48% 8px 8px;box-shadow:0 0 0 3px #fff8e8}
+.theme-pearl-vow .cover-mark{border:3px double currentColor}
+.theme-noir-vow.template-cover::after,.theme-royal-boys.template-cover::after{inset:8%;border:1px solid #d2b785}
+.theme-noir-vow .cover-mark,.theme-royal-boys .cover-mark{border-radius:0;transform:rotate(45deg);width:calc(var(--cover-mark-size)*.76);height:calc(var(--cover-mark-size)*.76);margin-bottom:12px}
+.theme-noir-vow .cover-symbol,.theme-royal-boys .cover-symbol{transform:rotate(-45deg)}
+.theme-noir-vow .cover-decoration span{width:23%;height:14%;border-top:2px solid #c8aa78;border-left:2px solid #c8aa78}
+.theme-noir-vow .cover-decoration span:nth-child(1){top:3%;left:3%}.theme-noir-vow .cover-decoration span:nth-child(2){top:3%;right:3%;transform:rotate(90deg)}.theme-noir-vow .cover-decoration span:nth-child(3){bottom:3%;right:3%;transform:rotate(180deg)}.theme-noir-vow .cover-decoration span:nth-child(4){bottom:3%;left:3%;transform:rotate(270deg)}
+/* Celebrations: confectionery shapes, star field, graphic party blocks */
+.theme-candy-party .cover-decoration span{border-radius:50%;width:44%;aspect-ratio:1;opacity:.75}
+.theme-candy-party .cover-decoration span:nth-child(1){top:-13%;left:-13%;background:#f1a8bd}.theme-candy-party .cover-decoration span:nth-child(2){top:8%;right:-23%;background:#b5a9e4}.theme-candy-party .cover-decoration span:nth-child(3){bottom:-12%;left:-20%;background:#a1d6c6}.theme-candy-party .cover-decoration span:nth-child(4){bottom:-12%;right:-10%;background:#f2c36d}
+.theme-candy-party .cover-mark,.theme-fiesta .cover-mark{border:0;transform:rotate(-10deg)}
+.theme-candy-party .cover-names,.theme-fiesta .cover-names,.theme-safari-hero .cover-names,.theme-future-class .cover-names,.theme-opening-line .cover-names,.theme-atelier-grid .cover-names{font-weight:700}
+.theme-starlight-party .cover-decoration span{width:9%;aspect-ratio:1;transform:rotate(45deg);border:1px solid #ddc5f4;background:#e1cb9d25}
+.theme-starlight-party .cover-decoration span:nth-child(1){top:13%;left:14%}.theme-starlight-party .cover-decoration span:nth-child(2){top:7%;right:12%;width:5%}.theme-starlight-party .cover-decoration span:nth-child(3){bottom:13%;right:12%}.theme-starlight-party .cover-decoration span:nth-child(4){bottom:7%;left:10%;width:5%}
+.theme-starlight-party .cover-mark{border:2px double #d0b9e5}
+.theme-fiesta .cover-decoration span{width:40%;height:19%;transform:rotate(-28deg);border-radius:3px}
+.theme-fiesta .cover-decoration span:nth-child(1){top:-2%;left:-11%;background:#e87655}.theme-fiesta .cover-decoration span:nth-child(2){top:2%;right:-14%;background:#78bfaa}.theme-fiesta .cover-decoration span:nth-child(3){bottom:1%;left:-18%;background:#be91d5}.theme-fiesta .cover-decoration span:nth-child(4){bottom:-2%;right:-10%;background:#f1b659}
+/* Aqiqah: celestial and scalloped baby stationery */
+.theme-little-moon .cover-decoration span{width:8%;aspect-ratio:1;background:#97b4cf;border-radius:50%;opacity:.75}
+.theme-little-moon .cover-decoration span:nth-child(1){top:13%;left:14%}.theme-little-moon .cover-decoration span:nth-child(2){top:20%;right:15%;width:5%}.theme-little-moon .cover-decoration span:nth-child(3){bottom:14%;left:13%;width:5%}.theme-little-moon .cover-decoration span:nth-child(4){bottom:10%;right:11%}
+.theme-little-moon .cover-mark{border:0;font-size:larger}.theme-little-moon .cover-symbol{font-size:calc(var(--cover-mark-size)*.9)}
+.theme-blush-baby.template-cover::after{inset:8%;border:1px solid #c99b9d;border-radius:24% 24% 16px 16px}
+.theme-blush-baby .cover-mark{border-radius:45% 45% 8px 8px;background:#f7d9dc60}
+/* Khitanan: organic foliage and ceremonial crown */
+.theme-safari-hero .cover-decoration span{width:34%;height:24%;border-radius:100% 0 100% 0;background:#8b9e64;opacity:.72;transform:rotate(25deg)}
+.theme-safari-hero .cover-decoration span:nth-child(1){top:-5%;left:-13%}.theme-safari-hero .cover-decoration span:nth-child(2){top:-5%;right:-17%;transform:rotate(-60deg);background:#607e54}.theme-safari-hero .cover-decoration span:nth-child(3){bottom:-5%;left:-15%;transform:rotate(110deg);background:#c0a872}.theme-safari-hero .cover-decoration span:nth-child(4){bottom:-5%;right:-15%;transform:rotate(205deg)}
+.theme-safari-hero .cover-mark{border:0}.theme-royal-boys .cover-mark{border:3px double #e5bc79}
+/* Graduation: classic medal and forward-looking editorial */
+.theme-honors .cover-mark{border:4px double #ac8651;background:#fff6df}
+.theme-honors.template-cover::after{inset:8% 5%;border-top:5px solid #84384c;border-bottom:5px solid #84384c}
+.theme-future-class.template-cover::after{inset:0;background:repeating-linear-gradient(0deg,transparent 0 22px,#335ec312 22px 23px),repeating-linear-gradient(90deg,transparent 0 22px,#335ec312 22px 23px)}
+.theme-future-class .cover-content,.theme-opening-line .cover-content,.theme-atelier-grid .cover-content{align-items:flex-start;text-align:left;padding:18% 15%}
+.theme-future-class .cover-divider,.theme-opening-line .cover-divider,.theme-atelier-grid .cover-divider{margin-left:0;width:35%}
+.theme-future-class .cover-mark,.theme-opening-line .cover-mark,.theme-atelier-grid .cover-mark{border:0;border-bottom:2px solid currentColor;border-radius:0;margin-left:0}
+.theme-future-class .cover-decoration span:nth-child(1){width:45%;height:5%;top:5%;right:0;background:#2c54bb}.theme-future-class .cover-decoration span:nth-child(2){width:36%;height:4%;bottom:5%;left:0;background:#92a6e6}
+/* Housewarming and warm table */
+.theme-home-haven .cover-mark{border-radius:50% 50% 7px 7px}.theme-home-haven.template-cover::after{inset:8%;border:1px solid #9f9a76;border-radius:46% 46% 6px 6px}
+.theme-harvest-table.template-cover::after{inset:7%;border:1px solid #c19775}
+.theme-harvest-table .cover-decoration span:nth-child(1),.theme-harvest-table .cover-decoration span:nth-child(2){height:5%;width:100%;background:#ad7957;left:0}.theme-harvest-table .cover-decoration span:nth-child(1){top:0}.theme-harvest-table .cover-decoration span:nth-child(2){bottom:0}
+/* Corporate and formal event architecture */
+.theme-gilded-night.template-cover::after{inset:4%;border:3px double #b89569;border-radius:4px}
+.theme-gilded-night .cover-decoration span:nth-child(1),.theme-gilded-night .cover-decoration span:nth-child(2){width:30%;height:7%;border-block:1px solid #b89569;left:35%}.theme-gilded-night .cover-decoration span:nth-child(1){top:7%}.theme-gilded-night .cover-decoration span:nth-child(2){bottom:7%}
+.theme-opening-line.template-cover::after{inset:6%;border-top:2px solid #253138;border-bottom:1px solid #253138}
+.theme-opening-line .cover-decoration span:nth-child(1){width:8%;height:100%;right:0;top:0;background:#293d44}
+.theme-ribbon-launch .cover-decoration span:nth-child(1),.theme-ribbon-launch .cover-decoration span:nth-child(2){width:52%;height:7%;background:#a9464b;transform:rotate(-40deg)}.theme-ribbon-launch .cover-decoration span:nth-child(1){left:-16%;top:7%}.theme-ribbon-launch .cover-decoration span:nth-child(2){right:-16%;bottom:7%}
+.theme-ribbon-launch.template-cover::after{inset:7%;border:1px solid #c4a68f}
+/* Religious: layered arches and restrained geometry */
+.theme-safiya.template-cover::after,.theme-sand-mihrab.template-cover::after{inset:8%;border:1px solid currentColor;border-radius:48% 48% 2px 2px;opacity:.45}
+.theme-safiya .cover-decoration span:nth-child(1),.theme-safiya .cover-decoration span:nth-child(2),.theme-sand-mihrab .cover-decoration span:nth-child(1),.theme-sand-mihrab .cover-decoration span:nth-child(2){width:19%;aspect-ratio:1;transform:rotate(45deg);border:1px solid currentColor;opacity:.35;bottom:7%}
+.theme-safiya .cover-decoration span:nth-child(1),.theme-sand-mihrab .cover-decoration span:nth-child(1){left:-6%}.theme-safiya .cover-decoration span:nth-child(2),.theme-sand-mihrab .cover-decoration span:nth-child(2){right:-6%}
+.theme-safiya .cover-mark,.theme-sand-mihrab .cover-mark{border:0}.theme-safiya .cover-symbol,.theme-sand-mihrab .cover-symbol{font-size:calc(var(--cover-mark-size)*.8)}
+/* Custom: studio grid and softly flowing aurora */
+.theme-atelier-grid.template-cover::after{inset:6%;border:1px solid #9b909d;border-right:3px double #746579}
+.theme-atelier-grid .cover-decoration span:nth-child(1){width:35%;height:12%;right:6%;top:6%;background:#aba0b2}.theme-atelier-grid .cover-decoration span:nth-child(2){width:35%;height:12%;left:6%;bottom:6%;background:#d2b9a8}
+.theme-aurora.template-cover::after{inset:8%;border:1px solid #ab9ab6;border-radius:25% 25% 20px 20px}
+.template-cover.theme-aurora .cover-mark{border-radius:35% 55% 40% 65%;border:2px double currentColor}
+/* Match the invitation body on dark palettes and keep selection usable on mobile. */
+.premium-invite:is(.theme-noir-vow,.theme-starlight-party,.theme-royal-boys,.theme-gilded-night,.theme-safiya) .invite-detail{background:#ffffff0b;border-color:color-mix(in srgb,var(--theme-ink) 42%,transparent)}
+.editor-theme-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:16px 0 12px}
+.editor-theme-toolbar strong{font-size:13px;color:var(--muted)}
+.editor-theme-toolbar .button{font-size:12px;min-height:35px;padding:7px 12px}

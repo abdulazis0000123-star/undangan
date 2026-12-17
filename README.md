@@ -1,6 +1,8 @@
 # JanjiKita Studio
 
-Website pembuat undangan digital dengan empat langkah: pilih acara, desain, detail, lalu bagikan. Mendukung 10 jenis acara, 12 desain orisinal, pratinjau langsung, akun Firebase, penyimpanan lokal, serta tautan publik atas nama penerima.
+Website pembuat undangan digital dengan empat langkah: pilih acara, desain, detail, lalu bagikan. Mendukung 10 jenis acara, 32 desain orisinal, pratinjau langsung, akun Firebase, penyimpanan lokal, serta tautan publik atas nama penerima.
+
+Katalog memiliki filter untuk 10 jenis acara; editor merekomendasikan desain sesuai acara (minimal dua pilihan) dengan opsi untuk melihat semua 32 desain. ID 12 template lama tetap kompatibel.
 
 ## Perlengkapan undangan
 
@@ -28,7 +30,7 @@ Buka http://localhost:8000/. Untuk produksi gunakan hosting HTTPS. Salin seluruh
 
 - `index.html`: beranda, editor, dashboard, halaman tamu, dialog akun.
 - `assets/style.css`: gaya dasar dan tata letak responsif.
-- `assets/templates.css`: 12 template premium, sampul, katalog, dan pratinjau.
+- `assets/templates.css`: 32 template premium, sampul, katalog, dan pratinjau.
 - `assets/templates/`: ilustrasi orisinal, WebP.
 - `assets/fonts/`: Bodoni Moda dan Jost, lisensi SIL Open Font License.
 - `assets/features.js`, `assets/features.css`: modul perlengkapan, publikasi, daftar tamu, RSVP, QR dan tampilannya.
@@ -47,7 +49,7 @@ node --check assets/qr.js
 node --test tests/app.test.cjs
 ```
 
-Mencakup format lama/baru, 12 desain, escaping, URL, tanggal dan nomor, privasi data tamu, timezone, status publikasi, penyimpanan lokal dan cloud tiruan, format RSVP, CSV dan matriks QR. Pengujian browser desktop/HP dan Firebase sungguhan tetap diperlukan sebelum produksi.
+Mencakup format lama/baru, 32 desain, escaping, URL, tanggal dan nomor, privasi data tamu, timezone, status publikasi, penyimpanan lokal dan cloud tiruan, format RSVP, CSV dan matriks QR. Pengujian browser desktop/HP dan Firebase sungguhan tetap diperlukan sebelum produksi.
 
 ### Checklist manual
 

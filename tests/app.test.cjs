@@ -28,7 +28,7 @@ function app() {
 
 test('theme and event defaults, old dates, and allowed fields',()=>{
   const {run}=app();
-  assert.equal(run("THEMES.length"),12);
+  assert.equal(run("THEMES.length"),32);
   assert.equal(run("EVENTS.length"),10);
   assert.equal(run("cleanData({name1:'Alya',theme:'unknown',event:'unknown',id:'private'}).theme"),'floral');
   assert.equal(run("Object.hasOwn(cleanData({id:'private'}),'id')"),false);
@@ -92,10 +92,10 @@ test('Firestore calls use owner collection and same doc for edits (mock)',async(
   assert.equal(records.get('doc1').name1,'Alya revisi');
 });
 
-test('all 12 original styles are renderable in gallery, editor, guest and detail',()=>{
+test('all 32 original styles are renderable in gallery, editor, guest and detail',()=>{
   const {run}=app();
   const ids=JSON.parse(run("JSON.stringify(THEMES.map(t=>t[0]))"));
-  assert.equal(new Set(ids).size,12);
+  assert.equal(new Set(ids).size,32);
   for(const oldId of ['floral','minimal','rustic','dark','greenish','blue','lav','terracotta'])assert(ids.includes(oldId));
   for(const id of ids){
     const theme=JSON.stringify(id);
@@ -131,7 +131,7 @@ test('privacy: snapshot strips guest list, publication identifiers and disabled 
   assert.equal(run("decodeInvite(encodeInvite(data)).guests.length"),0);
   assert.equal(run("decodeInvite(encodeInvite(data)).publishedActive"),false);
 });
-test('optional module caps, escaped strings, valid photo URLs and output for all 12 styles',()=>{
+test('optional module caps, escaped strings, valid photo URLs and output for all 32 styles',()=>{
   const {run}=app();
   run("data={...fresh(),name1:'Alya',date:'2028-06-12',venue:'Aula',extras:{...freshExtras(),parent1:'<script>alert(1)</script>',portrait1:'javascript:alert(1)',events:[{title:'Akad',date:'2028-06-12',time:'09:00',venue:'Aula',map:'https://maps.example.com/'},{title:'Rusak',date:'bad'}],gallery:Array.from({length:20},()=>({url:'https://example.com/foto.png',caption:'<img src=x>'})),story:[{date:'2022',title:'Bertemu',text:'Kenangan'}],giftEnabled:true,gifts:[{bank:'Bank',holder:'Alya',number:'123'}]}}");
   assert.equal(run("cleanData(data).extras.gallery.length"),8);
@@ -214,4 +214,25 @@ test('vendored QR generates local matrix with finder patterns and supports long 
     for(let i=0;i<7;i++){assert(matrix[0][i]);assert(matrix[i][0]);assert(matrix[0][size-7+i]);assert(matrix[size-1][i]);}
     assert(matrix[3][3]);assert.equal(matrix[1][1],false);
   }
+});
+
+test('every event has at least two dedicated templates and catalog filters match their event',()=>{
+  const {run}=app();
+  const events=JSON.parse(run("JSON.stringify(EVENTS.map(e=>e[1]))"));
+  assert.equal(run("TEMPLATE_CATEGORIES.length"),11);
+  assert.equal(run("themesForEvent('Semua').length"),32);
+  for(const event of events){
+    const key=JSON.stringify(event);
+    assert(run("themesForEvent("+key+").length")>=2,event);
+    assert(run("themesForEvent("+key+").every(t=>t[5].event==="+key+")"),event);
+    assert.equal(run("themeFor(recommendedTheme("+key+"))[5].event"),event);
+  }
+  assert.equal(run("editorThemes('Khitanan','floral',false)[0][0]"),'floral');
+  assert.equal(run("editorThemes('Khitanan','safari-hero',true).length"),32);
+});
+test('each template has theme CSS and unique IDs',()=>{
+  const {run}=app();
+  const css=fs.readFileSync(path.join(__dirname,'../assets/templates.css'),'utf8');
+  const ids=JSON.parse(run("JSON.stringify(THEMES.map(t=>t[0]))"));
+  for(const id of ids)assert(css.includes('.theme-'+id+'{'),id);
 });

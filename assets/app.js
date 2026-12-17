@@ -14,9 +14,33 @@ const THEMES = [
   ['nusantara','Nusantara Regalia','❖','Tradisional','Ornamen terinspirasi batik dengan warna hijau dan emas.',{event:'Pernikahan',name1:'Kirana',name2:'Aditya'}],
   ['islamic','Emerald Mihrab','✧','Religi','Lengkung mihrab dan detail geometris bernuansa emerald.',{event:'Pengajian',eventTitle:'Pengajian & Doa Bersama',name1:'Majelis Al-Hikmah'}],
   ['birthday','Confetti Studio','✷','Perayaan','Pop editorial dengan warna ceria dan aksen konfeti abstrak.',{event:'Ulang Tahun',eventTitle:'Ulang Tahun Ke-5',name1:'Keira'}],
-  ['graduation','Graduation Archive','✦','Formal','Tipografi tegas, komposisi modern, dan aksen navy-merah.',{event:'Wisuda',eventTitle:'Graduation Day',name1:'Nadia Putri'}]
+  ['graduation','Graduation Archive','✦','Formal','Tipografi tegas, komposisi modern, dan aksen navy-merah.',{event:'Wisuda',eventTitle:'Graduation Day',name1:'Nadia Putri'}],
+  // Koleksi per jenis acara: dua desain baru untuk masing-masing dari sepuluh jenis.
+  ['pearl-vow','Pearl Vow','❧','Pernikahan','Ivory, lengkung mutiara, dan bingkai emas tipis untuk suasana romantis.',{event:'Pernikahan',name1:'Dinda',name2:'Fajar'}],
+  ['noir-vow','Noir & Champagne','◇','Pernikahan','Komposisi art deco hitam dengan aksen champagne dan tipografi dramatis.',{event:'Pernikahan',name1:'Maya',name2:'Reza'}],
+  ['candy-party','Candy Carnival','✷','Perayaan','Warna pastel, konfeti, dan lingkaran playful untuk pesta anak.',{event:'Ulang Tahun',eventTitle:'Ulang Tahun Ke-7',name1:'Kaila'}],
+  ['starlight-party','Starlight Soirée','✦','Perayaan','Bintang, gradasi ungu malam dan palet metalik untuk perayaan dewasa.',{event:'Ulang Tahun',eventTitle:'Sweet Seventeen',name1:'Amara'}],
+  ['little-moon','Little Moon','☾','Keluarga','Bulan sabit dan bintang lembut dalam nuansa biru susu untuk aqiqah.',{event:'Aqiqah',name1:'Adam Rayyan'}],
+  ['blush-baby','Blush Blessing','✿','Keluarga','Lengkung scallop, peach dan rose pastel untuk menyambut buah hati.',{event:'Aqiqah',name1:'Maryam Zahra'}],
+  ['safari-hero','Safari Hero','✺','Keluarga','Siluet daun dan bentuk organik hijau untuk khitanan yang ceria.',{event:'Khitanan',name1:'Fathan Malik'}],
+  ['royal-boys','Royal Little Prince','♛','Keluarga','Biru kerajaan, garis medali emas dan gaya seremonial bersih.',{event:'Khitanan',name1:'Rafi Alfarizi'}],
+  ['honors','Honors Ceremony','✦','Formal','Burgundy, cream dan aksen medali untuk penghargaan akademik.',{event:'Wisuda',name1:'Aulia Rahma'}],
+  ['future-class','Future Class','↗','Formal','Tipografi modern, pola grid dan warna cobalt untuk lulusan masa kini.',{event:'Wisuda',name1:'Raka Mahendra'}],
+  ['home-haven','Home Haven','⌂','Keluarga','Bingkai rumah dan palet olive hangat untuk syukuran rumah baru.',{event:'Syukuran',eventTitle:'Syukuran Rumah Baru',name1:'Keluarga Hakim'}],
+  ['harvest-table','Harvest Table','❧','Keluarga','Kertas cream, guratan linen dan aksen terracotta yang akrab.',{event:'Syukuran',eventTitle:'Syukuran Keluarga',name1:'Keluarga Wijaya'}],
+  ['fiesta','Fiesta Pop','✸','Perayaan','Blok warna cerah dan aksen diagonal untuk reuni atau pesta komunitas.',{event:'Perayaan',eventTitle:'Reuni Sahabat',name1:'Sahabat 2015'}],
+  ['gilded-night','Gilded Evening','✧','Formal','Garis emas berirama dan gradasi plum untuk malam apresiasi.',{event:'Perayaan',eventTitle:'Malam Apresiasi',name1:'Aruna Community'}],
+  ['opening-line','Opening Line','◇','Formal','Desain editorial hitam-putih, garis geometris dan ruang lapang.',{event:'Peresmian',eventTitle:'Grand Opening',name1:'Linea Gallery'}],
+  ['ribbon-launch','Ribbon Launch','✦','Formal','Pita diagonal dan aksen merah untuk pembukaan usaha atau kantor.',{event:'Peresmian',eventTitle:'Grand Opening',name1:'Kirana Studio'}],
+  ['safiya','Safiya Lantern','☪','Religi','Lengkung mihrab, pola lentera abstrak dan aksen emas lembut.',{event:'Pengajian',eventTitle:'Pengajian & Doa Bersama',name1:'Majelis Safiya'}],
+  ['sand-mihrab','Sand Mihrab','✧','Religi','Pasir hangat, garis lengkung bertingkat, dan tekstur geometris halus.',{event:'Pengajian',eventTitle:'Kajian Islami',name1:'Majelis An-Nur'}],
+  ['atelier-grid','Atelier Grid','✳','Formal','Poster grid asimetris dengan garis tipis dan tipografi kontemporer.',{event:'Acara Custom',eventTitle:'Creative Workshop',name1:'Aruna Collective'}],
+  ['aurora','Aurora Bloom','✺','Perayaan','Gradasi aurora, lapisan organik dan warna lembut untuk acara personal.',{event:'Acara Custom',eventTitle:'Momen Istimewa',name1:'Sahabat Kirana'}]
 ];
-const TEMPLATE_CATEGORIES = ['Semua','Pernikahan','Keluarga','Perayaan','Formal','Religi','Tradisional'];
+const TEMPLATE_CATEGORIES = ['Semua',...EVENTS.map(e=>e[1])];
+function themesForEvent(event){return event==='Semua'?THEMES:THEMES.filter(t=>t[5].event===event);}
+function recommendedTheme(event){return themesForEvent(event)[0]?.[0]||THEMES[0][0];}
+function editorThemes(event,selected,showAll=false){const matches=themesForEvent(event);if(showAll)return [...matches,...THEMES.filter(t=>t[5].event!==event)];const current=THEMES.find(t=>t[0]===selected);return current&&!matches.includes(current)?[current,...matches]:matches;}
 const FIREBASE_CONFIG = {apiKey:"AIzaSyBkl-6IyFPto7ZEgVAF0rCHZ_h03KWdSsA",authDomain:"undangan-f6eea.firebaseapp.com",projectId:"undangan-f6eea",appId:"1:53377017532:web:417e81f4b290c4c17592b9"};
 const STORAGE_KEY = 'janjikita_invites';
 const FIELDS = {eventTitle:120,name1:100,name2:100,date:10,time:100,venue:180,address:500,message:1000,phone:30,map:1000,photo:1000,music:1000};
@@ -26,7 +50,7 @@ const textValue = (v, n) => typeof v === 'string' ? v.slice(0,n) : '';
 const themeFor = name => THEMES.find(t => t[0] === name) || THEMES[0];
 const fresh = () => ({event:'Pernikahan',theme:'floral',eventTitle:'',name1:'',name2:'',date:'',time:'',venue:'',address:'',message:'Dengan penuh kebahagiaan, kami mengundang Bapak/Ibu/Saudara/i untuk hadir di acara kami.',phone:'',map:'',photo:'',music:'',extras:freshExtras(),guests:[],publishedId:'',publishedActive:false});
 let data = fresh(), editing = null, stage = 1, fbAuth = null, fbDb = null, currentUser = null, authMode = 'login', authBusy = false, saving = false, dashboardVersion = 0, toastTimer;
-let activeView = 'home', previewMode = 'cover', selectedCategory = 'Semua', modalTheme = null;
+let activeView = 'home', previewMode = 'cover', selectedCategory = 'Semua', modalTheme = null, showAllThemes = false;
 
 function cleanData(raw) {
   const result = fresh();
@@ -132,16 +156,16 @@ function applyTheme(id) {
   startNew({theme:t[0],event:t[5].event},2);
 }
 function renderThemeGrid() {
-  const items=selectedCategory==='Semua'?THEMES:THEMES.filter(t=>t[3]===selectedCategory);
+  const items=themesForEvent(selectedCategory);
   $('themeCount').textContent=items.length+' template';
   $('themeFilters').innerHTML=TEMPLATE_CATEGORIES.map(c=>'<button type="button" class="filter-chip'+(c===selectedCategory?' active':'')+'" data-category="'+esc(c)+'" aria-pressed="'+(c===selectedCategory)+'">'+esc(c)+'</button>').join('');
-  $('themeGrid').innerHTML=items.map(t=>'<article class="theme-card premium-card"><button type="button" class="template-thumb-button" data-demo="'+t[0]+'" aria-label="Pratinjau '+esc(t[1])+'">'+themeArt(t)+'<span class="thumb-preview">Pratinjau <span aria-hidden="true">↗</span></span></button><div class="theme-card-info"><span class="theme-category">'+esc(t[3])+'</span><h3>'+esc(t[1])+'</h3><button type="button" class="button outline" data-theme="'+t[0]+'">Gunakan template <span aria-hidden="true">→</span></button></div></article>').join('');
+  $('themeGrid').innerHTML=items.map(t=>'<article class="theme-card premium-card"><button type="button" class="template-thumb-button" data-demo="'+t[0]+'" aria-label="Pratinjau '+esc(t[1])+'">'+themeArt(t)+'<span class="thumb-preview">Pratinjau <span aria-hidden="true">↗</span></span></button><div class="theme-card-info"><span class="theme-category">'+esc(t[5].event)+'</span><h3>'+esc(t[1])+'</h3><button type="button" class="button outline" data-theme="'+t[0]+'">Gunakan template <span aria-hidden="true">→</span></button></div></article>').join('');
 }
 function openTemplateDemo(id) {
   modalTheme=themeFor(id);
   const t=modalTheme,d=sampleData(t);
   $('templateDialogTitle').textContent=t[1];
-  $('templateDialogCategory').textContent=t[3];
+  $('templateDialogCategory').textContent=t[5].event+' · '+t[3];
   $('templateDialogDescription').textContent=t[4];
   $('templateDialogPreview').innerHTML=coverHtml(d,{mode:'demo',recipient:'Bapak/Ibu Tamu'});
   $('templateDemoLink').href=makeShareUrl(d,'Bapak/Ibu Tamu');
@@ -166,6 +190,8 @@ function renderHome() {
 }
 function startNew(overrides={},step=1) {
   data = {...fresh(),...overrides};
+  if(!overrides.theme)data.theme=recommendedTheme(data.event);
+  showAllThemes=false;
   editing = null;
   openBuilder(step);
 }
@@ -204,7 +230,7 @@ function renderStage(n) {
   if(n===1) {
     section.innerHTML = '<form id="editorForm"><h2>Pilih jenis acara</h2><p>Mulai dengan acara yang ingin kamu rayakan.</p><div class="event-grid editor-events">'+eventCards(data.event)+'</div><div style="margin-top:18px">'+field('eventTitle','Judul acara (opsional)',{placeholder:'Contoh: Pernikahan Alya & Rizky'})+'</div>'+stageActions(0,'Pilih desain')+'</form>';
   } else if(n===2) {
-    section.innerHTML = '<form id="editorForm"><h2>Pilih desain undangan</h2><p>Pilih dari 12 desain orisinal. Semua bisa digunakan untuk jenis acaramu.</p><div class="editor-themes">'+THEMES.map(t=>'<button type="button" class="pick-card'+(data.theme===t[0]?' selected':'')+'" data-theme="'+t[0]+'" aria-pressed="'+(data.theme===t[0])+'">'+themeArt(t,data)+'<strong>'+esc(t[1])+'</strong></button>').join('')+'</div>'+stageActions(1,'Isi detail')+'</form>';
+    section.innerHTML = '<form id="editorForm"><h2>Pilih desain undangan</h2><p>Desain yang cocok untuk '+esc(data.event)+'. Kamu tetap bisa memilih desain lainnya.</p><div class="editor-theme-toolbar"><strong>'+ (showAllThemes?THEMES.length:themesForEvent(data.event).length)+' desain '+(showAllThemes?'semua acara':'rekomendasi')+'</strong><button type="button" id="toggleAllThemes" class="button outline" aria-pressed="'+showAllThemes+'">'+(showAllThemes?'Lihat rekomendasi':'Lihat semua desain')+'</button></div><div class="editor-themes">'+editorThemes(data.event,data.theme,showAllThemes).map(t=>'<button type="button" class="pick-card'+(data.theme===t[0]?' selected':'')+'" data-theme="'+t[0]+'" aria-pressed="'+(data.theme===t[0])+'">'+themeArt(t,data)+'<strong>'+esc(t[1])+'</strong></button>').join('')+'</div>'+stageActions(1,'Isi detail')+'</form>';
   } else if(n===3) {
     section.innerHTML='<form id="editorForm" novalidate><h2>Lengkapi detail acara</h2><p>Pratinjau diperbarui saat kamu mengisi informasi di bawah ini.</p><div class="form-grid">'+
       field('name1',data.event==='Pernikahan'?'Nama mempelai pertama':'Nama penyelenggara',{required:true,placeholder:'Nama lengkap'})+
@@ -232,8 +258,9 @@ function renderStage(n) {
       if(n===3&&!validateEditor(form))return;
       setStage(n+1);
     });
+    $('toggleAllThemes')?.addEventListener('click',()=>{showAllThemes=!showAllThemes;renderStage(2);$('toggleAllThemes')?.focus();});
     for (const button of section.querySelectorAll('[data-event]')) button.addEventListener('click',()=>{
-      data.event=button.dataset.event;
+      if(data.event!==button.dataset.event){data.event=button.dataset.event;data.theme=recommendedTheme(data.event);showAllThemes=false;}
       section.querySelectorAll('[data-event]').forEach(b=>{const on=b===button;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',String(on));});
       updatePreview();
     });
