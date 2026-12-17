@@ -7,26 +7,26 @@
   <meta name="theme-color" content="#f7f3ff">
   <meta name="description" content="Buat undangan digital untuk setiap momen. Pilih desain, isi detail, dan bagikan ke orang tersayang.">
   <title>JanjiKita — Undangan digital untuk setiap momen</title>
-  <link rel="stylesheet" href="assets/style.css?v=studio-glass-3">
-  <link rel="stylesheet" href="assets/templates.css?v=studio-glass-3">
-  <link rel="stylesheet" href="assets/features.css?v=studio-glass-3">
-  <link rel="stylesheet" href="assets/studio-glass.css?v=studio-glass-3">
+  <link rel="stylesheet" href="assets/style.css?v=studio-pages-4">
+  <link rel="stylesheet" href="assets/templates.css?v=studio-pages-4">
+  <link rel="stylesheet" href="assets/features.css?v=studio-pages-4">
+  <link rel="stylesheet" href="assets/studio-glass.css?v=studio-pages-4">
 </head>
 <body>
   <a class="skip" href="#main">Lewati ke konten</a>
   <header class="site-header" id="header">
     <div class="container header-inner">
-      <a class="brand" href="#" data-go="home" aria-label="JanjiKita, beranda">janji<span>kita.</span></a>
+      <a class="brand" href="#beranda" data-go="home" aria-label="JanjiKita, beranda">janji<span>kita.</span></a>
       <nav class="navigation" id="navigation" aria-label="Navigasi utama">
-        <a href="#" data-go="home" data-nav="home" aria-current="page">Beranda</a>
+        <a href="#beranda" data-go="home" data-nav="home" aria-current="page">Beranda</a>
         <a href="#acara" data-section="acara" data-nav="acara">Jenis acara</a>
         <a href="#tema" data-section="tema" data-nav="tema">Template</a>
         <a href="#fitur" data-section="fitur" data-nav="fitur">Fitur</a>
       </nav>
       <div class="header-actions">
         <button class="button quiet account" id="accountBtn" type="button">Masuk</button>
-        <button class="button outline dashboard-button" data-go="dashboard" data-nav="dashboard" type="button">Undangan saya</button>
-        <button class="button primary header-create" data-go="new" data-nav="builder" type="button">Buat undangan</button>
+        <a class="button outline dashboard-button" href="#undangan" data-go="dashboard" data-nav="dashboard">Undangan saya</a>
+        <a class="button primary header-create" href="#buat" data-go="new" data-nav="builder">Buat undangan</a>
         <button class="button menu-button" id="menuBtn" aria-controls="mobileMenu" aria-expanded="false" aria-label="Buka menu" type="button"><span></span><span></span><span></span></button>
       </div>
     </div>
@@ -35,17 +35,18 @@
       <a href="#tema" data-section="tema" data-nav="tema">Template</a>
       <a href="#fitur" data-section="fitur" data-nav="fitur">Fitur</a>
       <button id="mobileAccount" class="button outline" type="button">Masuk / Daftar</button>
-      <button class="button outline" data-go="dashboard" type="button">Undangan saya</button>
+      <a class="button outline" href="#undangan" data-go="dashboard" data-nav="dashboard">Undangan saya</a>
     </nav>
     <nav class="bottom-navbar" aria-label="Navigasi cepat">
-      <button type="button" data-go="home" data-nav="home" aria-current="page"><span class="nav-icon" aria-hidden="true">⌂</span><span>Beranda</span></button>
-      <button type="button" data-section="acara" data-nav="acara"><span class="nav-icon" aria-hidden="true">◇</span><span>Acara</span></button>
-      <button type="button" data-section="tema" data-nav="tema"><span class="nav-icon" aria-hidden="true">▧</span><span>Template</span></button>
-      <button type="button" data-go="dashboard" data-nav="dashboard"><span class="nav-icon" aria-hidden="true">▤</span><span>Undangan</span></button>
+      <a href="#beranda" data-go="home" data-nav="home" aria-current="page"><span class="nav-icon" aria-hidden="true">⌂</span><span>Beranda</span></a>
+      <a href="#acara" data-section="acara" data-nav="acara"><span class="nav-icon" aria-hidden="true">◇</span><span>Acara</span></a>
+      <a href="#tema" data-section="tema" data-nav="tema"><span class="nav-icon" aria-hidden="true">▧</span><span>Template</span></a>
+      <a href="#fitur" data-section="fitur" data-nav="fitur"><span class="nav-icon" aria-hidden="true">✦</span><span>Fitur</span></a>
+      <a href="#undangan" data-go="dashboard" data-nav="dashboard"><span class="nav-icon" aria-hidden="true">▤</span><span>Undangan</span></a>
     </nav>
   </header>
-  <main id="main">
-    <div id="home">
+  <main id="main" tabindex="-1">
+    <div id="home" data-page>
       <section class="hero">
         <div class="container hero-inner">
           <div class="hero-copy">
@@ -67,19 +68,25 @@
           </div>
         </div>
       </section>
-      <section class="section container" id="acara">
-        <div class="section-heading"><div><h2>Hari istimewamu, caramu.</h2></div><p>Pilih jenis acara untuk memulai. Kamu bisa menyesuaikan setiap detailnya.</p></div>
+      <section class="container home-quick" aria-label="Mulai dengan JanjiKita">
+        <a class="quick-card" href="#acara" data-section="acara"><span class="quick-icon" aria-hidden="true">◇</span><div><strong>Jenis acara</strong><p>10 pilihan perayaan</p></div><span aria-hidden="true">→</span></a>
+        <a class="quick-card" href="#tema" data-section="tema"><span class="quick-icon" aria-hidden="true">▧</span><div><strong>Koleksi template</strong><p>32 desain orisinal</p></div><span aria-hidden="true">→</span></a>
+        <a class="quick-card" href="#undangan" data-go="dashboard"><span class="quick-icon" aria-hidden="true">▤</span><div><strong>Undangan saya</strong><p>Buka dan kelola undanganmu</p></div><span aria-hidden="true">→</span></a>
+      </section>
+    </div>
+      <section class="section container route-page" id="acara" data-page hidden>
+        <div class="section-heading"><div><h1>Jenis acara</h1></div><p>Pilih jenis acara untuk memulai. Kamu bisa menyesuaikan setiap detailnya.</p></div>
         <div class="event-grid" id="eventGrid"></div>
       </section>
-      <section class="section theme-section" id="tema">
+      <section class="section theme-section route-page" id="tema" data-page hidden>
         <div class="container">
-          <div class="section-heading"><div><h2>Temukan gaya favoritmu.</h2></div><p>32 desain orisinal untuk 10 jenis acara. Pilih kategori acara dan lihat pratinjau sebelum menggunakan template.</p></div>
+          <div class="section-heading"><div><h1>Koleksi template</h1></div><p>32 desain orisinal untuk 10 jenis acara. Pilih kategori acara dan lihat pratinjau sebelum menggunakan template.</p></div>
           <div class="template-toolbar"><div class="theme-filters" id="themeFilters" aria-label="Kategori template"></div><span class="template-count" id="themeCount" aria-live="polite"></span></div>
           <div class="theme-grid" id="themeGrid"></div>
         </div>
       </section>
-      <section class="section container" id="fitur">
-        <div class="section-heading"><div><h2>Semua yang kamu butuhkan.</h2></div><p>Atur undangan dari satu tempat, langsung melalui browser.</p></div>
+      <section class="section container route-page" id="fitur" data-page hidden>
+        <div class="section-heading"><div><h1>Fitur JanjiKita</h1></div><p>Atur undangan dari satu tempat, langsung melalui browser.</p></div>
         <div class="feature-grid">
           <article class="feature"><span class="feature-icon" aria-hidden="true">◐</span><h3>Pratinjau langsung</h3><p>Lihat perubahan desain dan isi undangan saat kamu mengetik.</p></article>
           <article class="feature"><span class="feature-icon" aria-hidden="true">✦</span><h3>Foto dan musik</h3><p>Tambahkan foto serta musik dari URL publik untuk membuat undangan lebih personal.</p></article>
@@ -90,10 +97,9 @@
           <article class="feature"><span class="feature-icon" aria-hidden="true">◇</span><h3>Amplop digital</h3><p>Tampilkan rekening atau e-wallet secara opsional dengan tombol salin nomor.</p></article>
           <article class="feature"><span class="feature-icon" aria-hidden="true">▦</span><h3>Daftar tamu & QR</h3><p>Kelola nama penerima, pantau status, ekspor CSV, dan unduh QR undangan.</p></article>
         </div>
+        <div class="closing feature-cta"><div><h2>Siapkan undangan untuk momenmu.</h2></div><button class="button primary large" data-go="new" type="button">Buat undangan sekarang →</button></div>
       </section>
-      <section class="container closing"><div><h2>Siapkan undangan untuk momenmu.</h2></div><button class="button primary large" data-go="new" type="button">Buat undangan sekarang →</button></section>
-    </div>
-    <section class="workspace" id="builder" hidden>
+    <section class="workspace" id="builder" data-page hidden>
       <div class="container">
         <div class="workspace-heading">
           <div><button class="text-button" type="button" id="leaveBuilder">← Kembali</button><h1 id="builderTitle">Buat undanganmu</h1><p class="muted" id="builderSubtitle">Sesuaikan undanganmu hingga siap dibagikan.</p></div>
@@ -105,7 +111,7 @@
         </div>
       </div>
     </section>
-    <section class="workspace" id="dashboard" hidden>
+    <section class="workspace" id="dashboard" data-page hidden>
       <div class="container">
         <div class="workspace-heading"><div><button class="text-button" data-go="home" type="button">← Beranda</button><h1>Undangan saya</h1><p class="muted">Kelola undangan yang tersimpan di perangkat atau akunmu.</p></div><button class="button primary" data-go="new" type="button">+ Buat undangan baru</button></div>
         <div class="dashboard-overview"><div><strong id="inviteTotal">0</strong><span>Undangan tersimpan</span></div><div><strong id="accountStatus">Lokal</strong><span>Status penyimpanan</span></div></div>
@@ -142,12 +148,12 @@
     </form>
   </dialog>
   <div id="toast" role="status" aria-live="polite" class="toast" hidden></div>
-  <footer id="footer"><div class="container footer-inner"><a class="brand" href="#" data-go="home">janji<span>kita.</span></a><span>Undangan digital untuk momen yang berarti.</span></div></footer>
+  <footer id="footer"><div class="container footer-inner"><a class="brand" href="#beranda" data-go="home">janji<span>kita.</span></a><span>Undangan digital untuk momen yang berarti.</span></div></footer>
   <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-  <script defer src="assets/qr.js?v=studio-glass-3"></script>
-  <script defer src="assets/features.js?v=studio-glass-3"></script>
-  <script defer src="assets/app.js?v=studio-glass-3"></script>
+  <script defer src="assets/qr.js?v=studio-pages-4"></script>
+  <script defer src="assets/features.js?v=studio-pages-4"></script>
+  <script defer src="assets/app.js?v=studio-pages-4"></script>
 </body>
 </html>

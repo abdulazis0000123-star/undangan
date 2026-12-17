@@ -8,6 +8,19 @@ Katalog memiliki filter untuk 10 jenis acara; editor merekomendasikan desain ses
 
 Tema ungu dan putih, navbar desktop mengambang dengan indikator halaman aktif, serta navigasi cepat bawah di ponsel. Kartu katalog, editor, dashboard, dan dialog menggunakan permukaan transparan dengan blur terkontrol dan transisi; dukungan prefers-reduced-motion. Desain sampul dan halaman tamu setiap template tetap menggunakan palet asli.
 
+## Halaman dan navigasi
+
+Navbar membuka tampilan terpisah (bukan menggulir beranda). Rute berbasis hash dapat dibuka langsung di GitHub Pages tanpa server tambahan:
+
+- `#beranda` atau URL utama: beranda.
+- `#acara`: pilihan jenis acara.
+- `#tema`: katalog dan filter template.
+- `#fitur`: perlengkapan undangan.
+- `#undangan`: dashboard undangan tersimpan.
+- `#buat`: editor undangan.
+
+Tombol kembali/maju browser dan refresh mempertahankan halaman yang dipilih. Perubahan editor yang belum disimpan tidak dipulihkan setelah refresh. Tautan tamu lama (`?undangan=` dan `?invite=`) menggunakan tampilan tersendiri.
+
 ## Perlengkapan undangan
 
 - Profil penyelenggara atau mempelai: foto, nama orang tua, perkenalan.
@@ -32,7 +45,7 @@ Buka http://localhost:8000/. Untuk produksi gunakan hosting HTTPS. Salin seluruh
 
 ## Struktur
 
-- `index.html`: beranda, editor, dashboard, halaman tamu, dialog akun.
+- `index.html`: enam tampilan halaman studio, halaman tamu, dialog akun.
 - `assets/style.css`: gaya dasar dan tata letak responsif.
 - `assets/studio-glass.css`: tema antarmuka ungu-putih dan navbar responsif.
 - `assets/templates.css`: 32 template premium, sampul, katalog, dan pratinjau.
@@ -57,6 +70,8 @@ node --test tests/app.test.cjs
 Mencakup format lama/baru, 32 desain, escaping, URL, tanggal dan nomor, privasi data tamu, timezone, status publikasi, penyimpanan lokal dan cloud tiruan, format RSVP, CSV dan matriks QR. Pengujian browser desktop/HP dan Firebase sungguhan tetap diperlukan sebelum produksi.
 
 ### Checklist manual
+
+- Uji setiap navbar desktop dan bawah ponsel: hanya halaman aktif tampil, URL berubah, indikator aktif benar. Buka rute langsung, refresh, tombol kembali/maju browser, lalu kembali dari editor.
 
 - Pilih tema; buka pratinjau dan editor. Isi profil, acara tambahan, galeri, cerita dan rekening. Aktifkan/nonaktifkan amplop digital; periksa tampilan konten.
 - Simpan lokal, edit, buka dashboard, tambah nama tamu, ubah status, simpan, muat kembali, unduh CSV.

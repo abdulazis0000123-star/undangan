@@ -237,28 +237,57 @@ test('each template has theme CSS and unique IDs',()=>{
   for(const id of ids)assert(css.includes('.theme-'+id+'{'),id);
 });
 
-test('navbar marks active view or section without changing guest data',()=>{
+test('each navbar route opens only its own page and marks the active link',()=>{
   const {run,context,elements}=app();
-  const nav=['home','acara','tema','fitur','dashboard','builder'].map(nav=>({dataset:{nav},attrs:{},setAttribute(k,v){this.attrs[k]=v},removeAttribute(k){delete this.attrs[k]}}));
+  const names=['home','acara','tema','fitur','dashboard','builder'];
+  const nav=names.map(nav=>({dataset:{nav},attrs:{},setAttribute(k,v){this.attrs[k]=v},removeAttribute(k){delete this.attrs[k]}}));
+  const calls=[];
   context.document.querySelectorAll=selector=>{assert.equal(selector,'[data-nav]');return nav};
-  run("setNavCurrent('dashboard')");
-  assert.equal(nav[4].attrs['aria-current'],'page');assert.equal(nav[0].attrs['aria-current'],undefined);
-  run("setNavCurrent('tema')");
-  assert.equal(nav[2].attrs['aria-current'],'location');assert.equal(nav[4].attrs['aria-current'],undefined);
-  run("['acara','tema','fitur'].forEach(id=>$(id))");
-  context.window.innerWidth=390;
-  const positions={acara:-100,tema:100,fitur:1000};
-  for(const [id,top] of Object.entries(positions))elements.get(id).getBoundingClientRect=()=>({top});
-  run("activeView='home';syncNavigation()");
-  assert.equal(nav[2].attrs['aria-current'],'location');
-  run("activeView='builder';setNavCurrent('builder');syncNavigation()");
-  assert.equal(nav[5].attrs['aria-current'],'page');
+  context.window.scrollTo=()=>{};
+  context.window.history={
+    pushState(_state,_title,hash){calls.push(['push',hash]);context.location.hash=hash},
+    replaceState(_state,_title,hash){calls.push(['replace',hash]);context.location.hash=hash}
+  };
+  run("$('menuBtn')");elements.get('menuBtn').setAttribute=()=>{};
+  const paths=['beranda','acara','tema','fitur','undangan','buat'];
+  for(let i=0;i<names.length;i++){
+    run("view("+JSON.stringify(names[i])+")");
+    assert.equal(context.location.hash,'#'+paths[i]);
+    assert.equal(run("activeView"),names[i]);
+    assert.equal(run("pageForHash(location.hash)"),names[i]);
+    names.forEach((name,j)=>{
+      assert.equal(elements.get(name).hidden,j!==i);
+      assert.equal(nav[j].attrs['aria-current'],j===i?'page':undefined);
+    });
+  }
+  assert.equal(calls.length,6);
+  context.location.hash='#tema';run("handleLocation()");
+  assert.equal(run("activeView"),'tema');
+  assert.equal(calls.length,6);
+  context.location.hash='#acara';run("handleLocation()");
+  assert.equal(run("activeView"),'acara');
+  run("handleLocation()");
+  assert.equal(calls.length,6);
+  context.location.hash='#unknown';run("handleLocation()");
+  assert.equal(run("activeView"),'home');
+  assert.deepEqual(calls.at(-1),['replace','#beranda']);
+  assert.equal(run("pageForHash('')"),'home');
+  assert.equal(run("pageForHash('#main')"),'home');
+  assert.equal(run("pageForHash('#theme')"),null);
+});
+test('route markup keeps the six views separate and every mobile navbar destination linkable',()=>{
+  const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+  const main=html.slice(html.indexOf('<main'),html.indexOf('</main>'));
+  assert(main.includes('id="home" data-page>'));
+  for(const id of ['acara','tema','fitur','dashboard','builder'])assert(main.includes('id="'+id+'" data-page hidden>'));
+  const bottom=html.slice(html.indexOf('class="bottom-navbar"'),html.indexOf('</nav>',html.indexOf('class="bottom-navbar"')));
+  for(const route of ['beranda','acara','tema','fitur','undangan'])assert(bottom.includes('href="#'+route+'"'));
 });
 test('glass stylesheet and responsive navigation are wired with release-versioned assets',()=>{
   const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
   const css=fs.readFileSync(path.join(__dirname,'../assets/studio-glass.css'),'utf8');
-  assert(html.includes('assets/studio-glass.css?v=studio-glass-3'));
-  assert(html.includes('assets/app.js?v=studio-glass-3'));
+  assert(html.includes('assets/studio-glass.css?v=studio-pages-4'));
+  assert(html.includes('assets/app.js?v=studio-pages-4'));
   assert(html.includes('class="navigation"')&&html.includes('class="bottom-navbar"'));
   assert(css.includes('backdrop-filter:blur')&&css.includes('prefers-reduced-motion'));
   assert(css.includes('--accent:#7445b4'));
