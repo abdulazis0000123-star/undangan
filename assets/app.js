@@ -24,7 +24,7 @@ const $ = id => document.getElementById(id);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]);
 const textValue = (v, n) => typeof v === 'string' ? v.slice(0,n) : '';
 const themeFor = name => THEMES.find(t => t[0] === name) || THEMES[0];
-const fresh = () => ({event:'Pernikahan',theme:'floral',eventTitle:'',name1:'',name2:'',date:'',time:'',venue:'',address:'',message:'Dengan penuh kebahagiaan, kami mengundang Bapak/Ibu/Saudara/i untuk hadir di acara kami.',phone:'',map:'',photo:'',music:''});
+const fresh = () => ({event:'Pernikahan',theme:'floral',eventTitle:'',name1:'',name2:'',date:'',time:'',venue:'',address:'',message:'Dengan penuh kebahagiaan, kami mengundang Bapak/Ibu/Saudara/i untuk hadir di acara kami.',phone:'',map:'',photo:'',music:'',extras:freshExtras(),guests:[],publishedId:'',publishedActive:false});
 let data = fresh(), editing = null, stage = 1, fbAuth = null, fbDb = null, currentUser = null, authMode = 'login', authBusy = false, saving = false, dashboardVersion = 0, toastTimer;
 let activeView = 'home', previewMode = 'cover', selectedCategory = 'Semua', modalTheme = null;
 
@@ -37,6 +37,8 @@ function cleanData(raw) {
     if (typeof raw[key] === 'string') result[key] = textValue(raw[key],max);
   }
   if (!validDate(result.date)) result.date = '';
+  result.extras=cleanExtras(raw.extras);result.guests=cleanGuests(raw.guests);
+  result.publishedId=validPublicId(raw.publishedId)?raw.publishedId:'';result.publishedActive=!!result.publishedId&&raw.publishedActive===true;
   return result;
 }
 function validDate(value) {
@@ -193,6 +195,7 @@ function field(key,label,opts={}) {
 }
 function formData(form) {
   for(const [key,value] of new FormData(form)) if(Object.hasOwn(FIELDS,key)) data[key]=textValue(value,FIELDS[key]);
+  if(form.querySelector('.studio-modules'))data.extras=readExtras(form);
 }
 function renderStage(n) {
   stage = n;
@@ -203,7 +206,7 @@ function renderStage(n) {
   } else if(n===2) {
     section.innerHTML = '<form id="editorForm"><h2>Pilih desain undangan</h2><p>Pilih dari 12 desain orisinal. Semua bisa digunakan untuk jenis acaramu.</p><div class="editor-themes">'+THEMES.map(t=>'<button type="button" class="pick-card'+(data.theme===t[0]?' selected':'')+'" data-theme="'+t[0]+'" aria-pressed="'+(data.theme===t[0])+'">'+themeArt(t,data)+'<strong>'+esc(t[1])+'</strong></button>').join('')+'</div>'+stageActions(1,'Isi detail')+'</form>';
   } else if(n===3) {
-    section.innerHTML='<form id="editorForm"><h2>Lengkapi detail acara</h2><p>Pratinjau diperbarui saat kamu mengisi informasi di bawah ini.</p><div class="form-grid">'+
+    section.innerHTML='<form id="editorForm" novalidate><h2>Lengkapi detail acara</h2><p>Pratinjau diperbarui saat kamu mengisi informasi di bawah ini.</p><div class="form-grid">'+
       field('name1',data.event==='Pernikahan'?'Nama mempelai pertama':'Nama penyelenggara',{required:true,placeholder:'Nama lengkap'})+
       field('name2',data.event==='Pernikahan'?'Nama mempelai kedua (opsional)':'Nama kedua (opsional)',{placeholder:'Nama lengkap'})+
       field('date','Tanggal acara',{type:'date',required:true})+field('time','Waktu acara (opsional)',{placeholder:'09.00 WIB – selesai'})+
@@ -211,16 +214,17 @@ function renderStage(n) {
       field('message','Kalimat undangan',{wide:true,textarea:true})+field('phone','Nomor WhatsApp RSVP (opsional)',{type:'tel',placeholder:'0812… atau 62812…',help:'Tamu dapat menghubungimu melalui WhatsApp.'})+
       field('map','Tautan lokasi (opsional)',{type:'url',placeholder:'https://maps.google.com/…'})+field('photo','URL foto (opsional)',{wide:true,type:'url',placeholder:'https://…',help:'Gunakan tautan foto publik yang dapat dibuka tamu.'})+
       field('music','URL musik (opsional)',{wide:true,type:'url',placeholder:'https://…',help:'Gunakan tautan langsung ke file audio yang kamu punya izin untuk bagikan.'})+
-      '</div><p id="formFeedback" class="feedback" role="status"></p>'+stageActions(2,'Lanjut bagikan')+'</form>';
+      '</div>'+extraEditor(data)+'<p id="formFeedback" class="feedback" role="status"></p>'+stageActions(2,'Lanjut bagikan')+'</form>';
   } else {
     section.innerHTML='<h2>Undangan siap dibagikan</h2><p>Periksa detailnya, simpan undangan, lalu kirim tautan ke tamu.</p><div class="save-summary"><h3>'+esc(titleFor(data))+'</h3><p>'+esc(data.event)+' · '+esc(dateText(data.date))+'</p></div>'+
       '<button type="button" class="button primary full" id="saveBtn">'+(editing?'Simpan perubahan':currentUser&&fbDb?'Simpan ke akun':'Simpan di perangkat')+'</button>'+
       '<p class="hint" id="saveHint">'+esc(editing&&editing.source==='local'?'Perubahan akan disimpan di perangkat ini.':editing&&editing.source==='cloud'||currentUser&&fbDb?'Undangan disimpan di akun setelah penyimpanan berhasil.':'Simpan lokal pada browser ini. Masuk untuk menggunakan penyimpanan online.')+'</p>'+
-      '<div class="share-panel"><h3>Bagikan undangan</h3><label class="field">Nama penerima (opsional)<input id="recipient" maxlength="180" placeholder="Contoh: Bapak/Ibu Andi"></label><label class="field">Tautan undangan<input id="shareUrl" readonly aria-label="Tautan undangan" type="url"></label><div class="share-buttons"><button type="button" class="button primary" id="copyBtn">Salin tautan</button><a class="button outline" id="whatsappShare" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a><a class="button outline" id="guestPreview" target="_blank" rel="noopener noreferrer">Buka undangan ↗</a></div><p class="hint">Tautan menyertakan isi undangan. Jangan memasukkan data sensitif. Link yang sudah dibagikan tidak berubah saat kamu mengedit undangan.</p></div>'+
+      '<div class="share-panel"><h3>Bagikan undangan</h3><label class="field">Nama penerima (opsional)<input id="recipient" maxlength="180" placeholder="Contoh: Bapak/Ibu Andi"></label><label class="field">Tautan undangan<input id="shareUrl" readonly aria-label="Tautan undangan" type="url"></label><div class="share-buttons"><button type="button" class="button primary" id="copyBtn">Salin tautan</button><a class="button outline" id="whatsappShare" target="_blank" rel="noopener noreferrer">WhatsApp ↗</a><a class="button outline" id="guestPreview" target="_blank" rel="noopener noreferrer">Buka undangan ↗</a></div><p class="hint">Jangan memasukkan data sensitif. Tautan snapshot tidak berubah ketika isi diedit. Untuk tautan online, gunakan Perbarui publikasi.</p></div>'+publishPanel()+qrPanel()+guestPanel()+
       '<div class="editor-actions"><button type="button" class="button outline" data-back="3">← Edit detail</button><button type="button" class="button outline" data-go="dashboard">Undangan saya</button></div>';
   }
   if(n<4) {
     const form = $('editorForm');
+    if(n===3)wireExtraEditor(form);
     form.addEventListener('input',()=>{formData(form);updatePreview();});
     form.addEventListener('submit',e=>{
       e.preventDefault();
@@ -243,7 +247,7 @@ function renderStage(n) {
     $('recipient').addEventListener('input',()=>{updateShare();updatePreview();});
     $('copyBtn').addEventListener('click',copyLink);
     $('shareUrl').addEventListener('click',e=>e.target.select());
-    updateShare();
+    wireShareFeatures();updateShare();
   }
   section.querySelectorAll('[data-back]').forEach(button=>button.addEventListener('click',()=>setStage(Number(button.dataset.back))));
   section.querySelector('[data-preview]')?.addEventListener('click',()=>{
@@ -261,6 +265,7 @@ function validateEditor(form) {
     if(data[key].trim()&&!safeUrl(data[key].trim())){form.elements[key].focus();$('formFeedback').textContent='Gunakan tautan HTTP atau HTTPS yang valid.';return false;}
   }
   if(data.phone.trim()&&!phoneNumber(data.phone)){form.elements.phone.focus();$('formFeedback').textContent='Masukkan nomor WhatsApp yang valid, misalnya 0812… atau +62812….';return false;}
+  if(!validateExtras(form))return false;
   for(const key of Object.keys(FIELDS))data[key]=data[key].trim();
   return true;
 }
@@ -271,13 +276,13 @@ function namesHtml(d,placeholder=false,heading='h2') {
 }
 function invitationHtml(d,placeholder=false) {
   const t=themeFor(d.theme), photo=safeUrl(d.photo);
-  const kicker=coverKicker(d);
+  const kicker=coverKicker(d),x=cleanExtras(d.extras);
   return '<article class="invitation-card premium-invite theme-'+t[0]+'"><header class="invite-intro"><div class="cover-mark" aria-hidden="true"><span class="cover-symbol">'+t[2]+'</span><span class="cover-initials">'+esc(initials(d))+'</span></div><p class="invite-kicker">'+esc(kicker)+'</p>'+namesHtml(d,placeholder)+
     '<div class="cover-divider" aria-hidden="true"><span></span><b>◇</b><span></span></div></header>'+
     '<p class="invite-message">'+esc(d.message)+'</p>'+(photo?'<img class="invite-photo" src="'+esc(photo)+'" alt="Foto acara" loading="lazy">':'')+
-    '<section class="invite-detail"><p class="detail-label">Waktu &amp; tempat</p><p class="invite-date">'+esc(dateText(d.date))+'</p>'+(d.time?'<p class="invite-meta">'+esc(d.time)+'</p>':'')+
-    '<div class="countdown" data-countdown="'+esc(d.date)+'" aria-label="Hitung mundur menuju hari acara"></div>'+
-    '<div class="venue-rule"></div><p class="invite-meta"><strong>'+esc(d.venue||(placeholder?'Nama tempat':''))+'</strong>'+(d.address?'<br>'+esc(d.address):'')+'</p></section></article>';
+    '<section class="invite-detail"><p class="detail-label">Waktu &amp; tempat</p><p class="invite-date">'+esc(dateText(d.date))+'</p>'+((x.startTime||d.time)?'<p class="invite-meta">'+esc(x.startTime?x.startTime+' '+x.timezone:d.time)+'</p>':'')+
+    '<div class="countdown" data-countdown="'+esc(countdownMoments(d).join(','))+'" aria-label="Hitung mundur menuju hari acara"></div>'+
+    '<div class="venue-rule"></div><p class="invite-meta"><strong>'+esc(d.venue||(placeholder?'Nama tempat':''))+'</strong>'+(d.address?'<br>'+esc(d.address):'')+'</p></section>'+guestModules(d)+'</article>';
 }
 function updatePreview() {
   $('preview').innerHTML=previewMode==='cover'?coverHtml(data,{mode:'editor',placeholder:true,recipient:$('recipient')?.value}):invitationHtml(data,true);
@@ -288,10 +293,10 @@ function updatePreview() {
 function updateCountdowns() {
   for(const el of document.querySelectorAll('[data-countdown]')) {
     const value=el.dataset.countdown;
-    if(!validDate(value)){el.hidden=true;continue;}
+    const moments=value?value.split(',').map(Number).filter(Number.isFinite):[];
+    if(!moments.length){el.hidden=true;continue;}
     el.hidden=false;
-    // Hitung menuju awal hari acara dalam zona waktu perangkat.
-    const diff=new Date(value+'T00:00:00').getTime()-Date.now();
+    const now=Date.now(),diff=(moments.find(t=>t>=now)??moments.at(-1))-now;
     if(diff<=0){el.innerHTML='<p>Hari acara telah tiba.</p>';continue;}
     const seconds=Math.floor(diff/1000);
     const parts=[[Math.floor(seconds/86400),'Hari'],[Math.floor(seconds/3600)%24,'Jam'],[Math.floor(seconds/60)%60,'Menit'],[seconds%60,'Detik']];
@@ -299,7 +304,7 @@ function updateCountdowns() {
   }
 }
 function encodeInvite(d) {
-  const bytes=new TextEncoder().encode(JSON.stringify(cleanData(d)));
+  const bytes=new TextEncoder().encode(JSON.stringify(publicData(d)));
   let binary='';
   for(const b of bytes)binary+=String.fromCharCode(b);
   return btoa(binary).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -310,23 +315,28 @@ function decodeInvite(q) {
   const raw=atob(b+'='.repeat((4-b.length%4)%4));
   const parsed=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Uint8Array.from(raw,c=>c.charCodeAt(0))));
   if(!parsed||typeof parsed!=='object'||Array.isArray(parsed)||(!textValue(parsed.name1,100).trim()&&!textValue(parsed.eventTitle,120).trim()))throw new Error('invalid invitation');
-  return cleanData(parsed);
+  return cleanData({...parsed,guests:[],publishedId:'',publishedActive:false});
 }
 function makeShareUrl(d,recipient='') {
   const url=new URL(location.pathname,location.origin);
-  url.searchParams.set('undangan',encodeInvite(d));
+  const encoded=encodeInvite(d);
+  if(encoded.length>40000)return '';
+  url.searchParams.set('undangan',encoded);
   if(recipient.trim())url.searchParams.set('to',recipient.slice(0,180).trim());
   return url.href;
 }
 function updateShare() {
   const recipient=$('recipient').value;
-  const link=makeShareUrl(data,recipient);
+  const link=sharingLink(data,recipient);
   $('shareUrl').value=link;
-  $('guestPreview').href=link;
-  $('whatsappShare').href='https://wa.me/?text='+encodeURIComponent('Halo'+(recipient.trim()?' '+recipient.trim():'')+', kami mengundang Anda ke '+titleFor(data)+'.\nSilakan buka undangan: '+link);
+  if(link)$('guestPreview').href=link;else $('guestPreview').removeAttribute('href');
+  if(link)$('whatsappShare').href='https://wa.me/?text='+encodeURIComponent('Halo'+(recipient.trim()?' '+recipient.trim():'')+', kami mengundang Anda ke '+titleFor(data)+'.\nSilakan buka undangan: '+link);else $('whatsappShare').removeAttribute('href');
+  $('copyBtn').disabled=!link;
+  $('shareUrl').placeholder=link?'':'Isi terlalu panjang — terbitkan online.';scheduleQR(link);
 }
 async function copyLink() {
   const input=$('shareUrl');
+  if(!input.value){toast('Terbitkan online untuk membagikan isi undangan yang panjang.');return;}
   try{
     if(navigator.clipboard&&window.isSecureContext)await navigator.clipboard.writeText(input.value);
     else {input.select();if(!document.execCommand('copy'))throw new Error('copy');}
@@ -343,7 +353,7 @@ function saveLocal(list) { localStorage.setItem(STORAGE_KEY,JSON.stringify(list)
 function randomId(){return globalThis.crypto?.randomUUID?.()||String(Date.now())+'-'+Math.random().toString(36).slice(2);}
 function userInvites() {return fbDb.collection('users').doc(currentUser.uid).collection('invites');}
 async function saveInvite() {
-  if(saving)return;
+  if(saving||publicationBusy)return;
   const button=$('saveBtn');
   const sourceData=data, sourceEditing=editing, sourceUser=currentUser;
   const isCurrent=()=>data===sourceData&&activeView==='builder';
@@ -400,18 +410,23 @@ async function renderSaved() {
     const t=themeFor(record.data.theme);
     const card=document.createElement('article');
     card.className='saved-card';
-    card.innerHTML='<div class="saved-thumb theme-'+t[0]+'" aria-hidden="true">'+t[2]+'</div><div class="saved-main"><h3>'+esc(titleFor(record.data))+'</h3><p>'+esc(dateText(record.data.date))+' · '+(record.source==='cloud'?'Akun online':'Perangkat ini')+'</p></div><div class="saved-actions"><button class="button outline" type="button" data-edit>Edit</button><button class="button outline" type="button" data-open>Lihat ↗</button><button class="button outline danger" type="button" data-delete>Hapus</button></div>';
-    card.querySelector('[data-edit]').addEventListener('click',()=>{data={...record.data};editing={source:record.source,id:record.id,uid:record.uid};openBuilder(3);});
-    card.querySelector('[data-open]').addEventListener('click',()=>{window.open(makeShareUrl(record.data),'_blank','noopener,noreferrer');});
+    card.innerHTML='<div class="saved-thumb theme-'+t[0]+'" aria-hidden="true">'+t[2]+'</div><div class="saved-main"><h3>'+esc(titleFor(record.data))+'</h3><p>'+esc(dateText(record.data.date))+' · '+(record.source==='cloud'?'Akun online':'Perangkat ini')+'</p></div><div class="saved-actions"><button class="button outline" type="button" data-edit>Edit</button><button class="button outline" type="button" data-manage>Tamu &amp; RSVP</button><button class="button outline" type="button" data-open>Lihat ↗</button><button class="button outline danger" type="button" data-delete>Hapus</button></div>';
+    card.querySelector('[data-edit]').addEventListener('click',()=>{data=cleanData(record.data);editing={source:record.source,id:record.id,uid:record.uid};openBuilder(3);});
+    card.querySelector('[data-manage]').addEventListener('click',()=>{data=cleanData(record.data);editing={source:record.source,id:record.id,uid:record.uid};openBuilder(4);});
+    card.querySelector('[data-open]').addEventListener('click',()=>{const link=sharingLink(record.data);if(link)window.open(link,'_blank','noopener,noreferrer');else toast('Undangan terlalu panjang. Terbitkan online dari editor.');});
     card.querySelector('[data-delete]').addEventListener('click',async()=>{
-      if(!confirm('Hapus undangan "'+titleFor(record.data)+'" dari '+(record.source==='cloud'?'akun':'perangkat ini')+'?'))return;
+      if(!confirm('Hapus undangan "'+titleFor(record.data)+'" dari '+(record.source==='cloud'?'akun':'perangkat ini')+'?'+(record.data.publishedId?' Publikasi online dan respons RSVP juga akan dihapus. Tautan snapshot tetap bisa dibuka.':'')))return;
+      const deleting=card.querySelector('[data-delete]');if(deleting.disabled)return;deleting.disabled=true;
       try{
         if(record.source==='cloud'){
           if(!currentUser||currentUser.uid!==record.uid)throw new Error('Tidak terhubung');
-          await userInvites().doc(record.id).delete();
+          if(validPublicId(record.data.publishedId)){
+            await deletePublishedInvite(record);
+          }else await userInvites().doc(record.id).delete();
         }else saveLocal(localInvites().filter(x=>String(x.id)!==String(record.id)));
         toast('Undangan dihapus.');await renderSaved();
-      }catch{toast('Undangan tidak dapat dihapus. Coba lagi.');}
+      }catch{toast('Penghapusan belum selesai. Jika pernah terbit, publikasi mungkin telah dinonaktifkan. Coba lagi.');await renderSaved();}
+      finally{deleting.disabled=false;}
     });
     $('savedList').append(card);
   }
@@ -470,10 +485,16 @@ async function logoutAccount() {
 function calendarEscape(s) {return String(s||'').replace(/\\/g,'\\\\').replace(/\r\n|\r|\n/g,'\\n').replace(/,/g,'\\,').replace(/;/g,'\\;');}
 function addCalendar(d) {
   if(!validDate(d.date))return;
-  const next=new Date(d.date+'T00:00:00Z');next.setUTCDate(next.getUTCDate()+1);
-  const eventDate=d.date.replace(/-/g,''), endDate=next.toISOString().slice(0,10).replace(/-/g,'');
-  const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}Z$/,'Z');
-  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//JanjiKita//Undangan//ID','BEGIN:VEVENT','UID:'+randomId()+'@janjikita','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+eventDate,'DTEND;VALUE=DATE:'+endDate,'SUMMARY:'+calendarEscape(titleFor(d)),'LOCATION:'+calendarEscape([d.venue,d.address].filter(Boolean).join(', ')),'DESCRIPTION:'+calendarEscape([d.time,d.message].filter(Boolean).join('\n')),'END:VEVENT','END:VCALENDAR'];
+  const x=cleanExtras(d.extras),stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}Z$/,'Z');
+  const lines=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//JanjiKita//Undangan//ID'];
+  const events=[{title:titleFor(d),date:d.date,time:x.startTime,venue:d.venue,address:d.address},...x.events.filter(e=>e.date&&e.title&&e.venue)];
+  for(const event of events){
+    lines.push('BEGIN:VEVENT','UID:'+randomId()+'@janjikita','DTSTAMP:'+stamp);
+    if(validTime(event.time))lines.push('DTSTART:'+new Date(eventMoment(event.date,event.time,x.timezone)).toISOString().replace(/[-:]/g,'').replace(/\.\d{3}Z$/,'Z'));
+    else{const next=new Date(event.date+'T00:00:00Z');next.setUTCDate(next.getUTCDate()+1);lines.push('DTSTART;VALUE=DATE:'+event.date.replace(/-/g,''),'DTEND;VALUE=DATE:'+next.toISOString().slice(0,10).replace(/-/g,''));}
+    lines.push('SUMMARY:'+calendarEscape(event.title),'LOCATION:'+calendarEscape([event.venue,event.address].filter(Boolean).join(', ')),'DESCRIPTION:'+calendarEscape(d.message),'END:VEVENT');
+  }
+  lines.push('END:VCALENDAR');
   // Fold content lines to at most 75 UTF-8 octets, per iCalendar.
   const fold=line=>{let output='',count=0;for(const ch of line){const size=new TextEncoder().encode(ch).length;if(count+size>75){output+='\r\n ';count=1;}output+=ch;count+=size;}return output;};
   const url=URL.createObjectURL(new Blob([lines.map(fold).join('\r\n')+'\r\n'],{type:'text/calendar;charset=utf-8'}));
@@ -482,7 +503,7 @@ function addCalendar(d) {
 function guestMode() {
   activeView='guest';$('header').hidden=true;$('main').hidden=true;$('footer').hidden=true;$('guest').hidden=false;document.querySelector('.skip').hidden=true;
 }
-function showGuest(d,recipient) {
+function showGuest(d,recipient,publicId='',guestId='') {
   guestMode();const t=themeFor(d.theme),guest=$('guest'),map=safeUrl(d.map),phone=phoneNumber(d.phone),audio=safeUrl(d.music);
   document.title=titleFor(d)+' — JanjiKita';
   guest.className='guest theme-'+t[0];
@@ -490,8 +511,8 @@ function showGuest(d,recipient) {
   guest.innerHTML=coverHtml(d,{mode:'guest',recipient:who})+
     '<section class="guest-body" id="guestBody" hidden>'+invitationHtml(d)+
     '<div class="guest-actions">'+(map?'<a class="guest-button" href="'+esc(map)+'" target="_blank" rel="noopener noreferrer">Lihat lokasi ↗</a>':'')+
-    (validDate(d.date)?'<button type="button" class="guest-button" id="calendarBtn">Simpan tanggal</button>':'')+
-    (phone?'<a class="guest-button" href="https://wa.me/'+phone+'?text='+encodeURIComponent('Halo, saya'+(who?' '+who:'')+' ingin mengonfirmasi kehadiran di acara '+titleFor(d))+ '" target="_blank" rel="noopener noreferrer">Konfirmasi WhatsApp ↗</a>':'')+'</div>'+
+    (validDate(d.date)?'<button type="button" class="guest-button" id="calendarBtn">Simpan jadwal</button>':'')+
+    '</div>'+rsvpHtml(d,who,publicId)+
     (audio?'<div class="music-controls"><button class="guest-button" type="button" id="musicBtn">Putar musik ♫</button><audio id="guestAudio" src="'+esc(audio)+'" preload="none" loop></audio><span id="musicStatus" role="status"></span></div>':'')+
     '<p class="guest-credit">Dibuat dengan JanjiKita.</p></section>';
   $('openInviteBtn').addEventListener('click',()=>{
@@ -499,6 +520,7 @@ function showGuest(d,recipient) {
     if(audio)$('guestAudio').play().catch(()=>{});
   });
   $('calendarBtn')?.addEventListener('click',()=>addCalendar(d));
+  wireGuestExtras(d,publicId,guestId);
   if(audio){
     const player=$('guestAudio'),button=$('musicBtn');
     button.addEventListener('click',()=>{if(player.paused)player.play().catch(()=>{$('musicStatus').textContent='Musik tidak dapat diputar.';});else player.pause();});
@@ -510,7 +532,8 @@ function showGuest(d,recipient) {
 }
 function init() {
   const query=new URLSearchParams(location.search);
-  if(query.has('undangan')){
+  if(query.has('invite')){loadPublicInvite(query.get('invite'),query.get('to'),query.get('gid'));}
+  else if(query.has('undangan')){
     try{showGuest(decodeInvite(query.get('undangan')),query.get('to'));}
     catch{guestMode();$('guest').className='guest theme-minimal';$('guest').innerHTML='<div class="guest-error"><h1>Undangan tidak dapat dibuka</h1><p>Tautan mungkin tidak lengkap atau sudah rusak. Minta pengirim membagikan tautannya kembali.</p><a class="guest-button" href="'+esc(location.pathname)+'">Ke JanjiKita</a></div>';}
   }else{

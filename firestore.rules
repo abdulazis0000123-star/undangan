@@ -1,9 +1,57 @@
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function owns(uid) { return signedIn() && request.auth.uid == uid; }
     match /users/{userId}/invites/{inviteId} {
-      allow read, create, update, delete: if request.auth != null
-        && request.auth.uid == userId;
+      allow read, create, update, delete: if owns(userId);
+    }
+    match /publishedInvites/{publicId} {
+      function validPage(p) {
+        return p.keys().hasAll(['ownerUid','inviteId','content','active','rsvpEnabled','updatedAt'])
+          && p.keys().hasOnly(['ownerUid','inviteId','content','active','rsvpEnabled','updatedAt'])
+          && p.ownerUid is string && p.inviteId is string
+          && p.active is bool && p.rsvpEnabled is bool
+          && p.updatedAt == request.time
+          && p.content is map
+          && p.content.keys().hasOnly(['event','theme','eventTitle','name1','name2','date','time','venue','address','message','phone','map','photo','music','extras'])
+          && (!('extras' in p.content) || (p.content.extras is map
+            && p.content.extras.keys().hasOnly(['parent1','parent2','bio1','bio2','portrait1','portrait2','timezone','startTime','events','gallery','story','gifts','giftEnabled','rsvpEnabled'])));
+      }
+      function privateLinkMatches(p) {
+        return getAfter(/databases/$(database)/documents/users/$(p.ownerUid)/invites/$(p.inviteId)).data.publishedId == publicId;
+      }
+      allow get: if resource.data.active == true || owns(resource.data.ownerUid);
+      // Public cannot enumerate invitations.
+      allow list: if false;
+      allow create: if owns(request.resource.data.ownerUid)
+        && validPage(request.resource.data) && request.resource.data.active == true
+        && privateLinkMatches(request.resource.data);
+      allow update: if owns(resource.data.ownerUid)
+        && validPage(request.resource.data)
+        && request.resource.data.ownerUid == resource.data.ownerUid
+        && request.resource.data.inviteId == resource.data.inviteId
+        && (!request.resource.data.active || privateLinkMatches(request.resource.data));
+      allow delete: if owns(resource.data.ownerUid) && resource.data.active == false;
+      match /responses/{responseId} {
+        function page() {
+          return get(/databases/$(database)/documents/publishedInvites/$(publicId)).data;
+        }
+        function validResponse(r) {
+          return r.keys().hasAll(['name','status','partySize','message','guestId','createdAt'])
+            && r.keys().hasOnly(['name','status','partySize','message','guestId','createdAt'])
+            && r.name is string && r.name.size() > 0 && r.name.size() <= 100
+            && r.status in ['hadir','tidak-hadir','ragu']
+            && r.partySize is int && r.partySize >= 0 && r.partySize <= 10
+            && ((r.status == 'hadir' && r.partySize >= 1) || (r.status != 'hadir' && r.partySize == 0))
+            && r.message is string && r.message.size() <= 500
+            && r.guestId is string && (r.guestId == '' || r.guestId.matches('^[A-Za-z0-9_-]{12,80}$'))
+            && r.createdAt == request.time;
+        }
+        allow create: if page().active == true && page().rsvpEnabled == true && validResponse(request.resource.data);
+        allow get, list, delete: if owns(page().ownerUid);
+        allow update: if false;
+      }
     }
   }
 }

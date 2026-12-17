@@ -1,42 +1,58 @@
-# JanjiKita
+# JanjiKita Studio
 
-Website pembuat undangan digital dengan empat langkah: pilih acara, desain, detail, lalu bagikan. Mendukung 10 jenis acara, 12 desain orisinal, pratinjau langsung, akun Firebase, penyimpanan lokal, dan undangan publik dengan nama penerima.
+Website pembuat undangan digital dengan empat langkah: pilih acara, desain, detail, lalu bagikan. Mendukung 10 jenis acara, 12 desain orisinal, pratinjau langsung, akun Firebase, penyimpanan lokal, serta tautan publik atas nama penerima.
+
+## Perlengkapan undangan
+
+- Profil penyelenggara atau mempelai: foto, nama orang tua, perkenalan.
+- Jadwal utama dan hingga 5 acara tambahan, tautan lokasi masing-masing, WIB/WITA/WIT, hitung mundur ke acara berikutnya, dan kalender .ics.
+- Galeri hingga 8 foto, 5 momen cerita, musik dengan kontrol pemutaran, dan hingga 3 rekening/e-wallet opsional dengan tombol salin.
+- RSVP dengan status hadir/tidak hadir/ragu, jumlah orang, dan ucapan privat untuk pemilik. Untuk snapshot, form diteruskan ke WhatsApp jika nomor tersedia.
+- Daftar privat hingga 300 tamu, status yang bisa diperbarui pemilik, tautan bernama, berbagi WhatsApp dan ekspor CSV.
+- QR PNG dibuat lokal; tautan terlalu panjang membutuhkan publikasi online.
+- Publikasi online secara eksplisit dengan tautan pendek stabil, perbarui/nonaktifkan tautan, dashboard respons (500 respons terbaru dan ekspor), dan hapus respons.
+
+Foto dan audio menggunakan tautan publik, bukan upload berkas atau layanan pembayaran. Nomor rekening hanya tampil jika pemilik mengaktifkan amplop digital. Undangan berbasis snapshot memuat datanya dalam URL, tidak ikut berubah, dan tidak dapat ditarik kembali. Publikasi online mengizinkan siapa saja yang memiliki tautan membacanya, bukan sistem autentikasi tamu. Nama penerima adalah parameter personalisasi, bukan bukti identitas.
 
 ## Menjalankan
 
-Website statis, tidak memerlukan proses build. Sajikan file dari root repositori dengan server HTTP. Contoh:
+Website statis, tidak memerlukan proses build. Sajikan file dari root repositori dengan server HTTP:
+
 ```sh
 python -m http.server 8000
 ```
-Buka http://localhost:8000/. Untuk produksi, gunakan hosting statis melalui HTTPS. Salin seluruh struktur file, termasuk direktori `assets/`.
+
+Buka http://localhost:8000/. Untuk produksi gunakan hosting HTTPS. Salin seluruh struktur file, termasuk `assets/`.
 
 ## Struktur
 
-- `index.html`: markup beranda, editor, dashboard, halaman tamu, dialog akun.
+- `index.html`: beranda, editor, dashboard, halaman tamu, dialog akun.
 - `assets/style.css`: gaya dasar dan tata letak responsif.
-- `assets/templates.css`: 12 template premium, komponen sampul, katalog, dan pratinjau.
-- `assets/templates/`: ilustrasi watercolor/botanical/Nusantara orisinal dari ImageGen, dikompresi WebP.
-- `assets/fonts/`: Bodoni Moda dan Jost dalam format WOFF, dengan lisensi SIL Open Font License.
-- `assets/app.js`: editor, pratinjau, tautan tamu, akun, simpan/edit/hapus, dan kalender.
-- `firestore.rules`: aturan Firestore yang membatasi akses per pemilik.
-- `FIREBASE_SETUP.md`: konfigurasi dan pengujian akun.
-- `tests/app.test.cjs`: pengujian logika aplikasi dengan Node.js.
+- `assets/templates.css`: 12 template premium, sampul, katalog, dan pratinjau.
+- `assets/templates/`: ilustrasi orisinal, WebP.
+- `assets/fonts/`: Bodoni Moda dan Jost, lisensi SIL Open Font License.
+- `assets/features.js`, `assets/features.css`: modul perlengkapan, publikasi, daftar tamu, RSVP, QR dan tampilannya.
+- `assets/qr.js`, `assets/QR-LICENSE.txt`: generator QR lokal (Kode QR JavaScript, Kazuhiko Arase, MIT).
+- `assets/app.js`: editor, pratinjau, tautan, akun, simpan/edit/hapus, kalender.
+- `firestore.rules`: aturan owner-only untuk data privat, get-by-ID publik, create-only untuk RSVP.
+- `FIREBASE_SETUP.md`: konfigurasi, batasan, dan pengujian operasional.
+- `tests/app.test.cjs`: pengujian Node.js.
 
 ## Pengujian
 
 ```sh
 node --check assets/app.js
+node --check assets/features.js
+node --check assets/qr.js
 node --test tests/app.test.cjs
 ```
 
-Pengujian mencakup validasi URL/nomor WhatsApp/tanggal, tautan lama dan baru, escaping input, 12 tema dan semua mode tampilan sampul, pengeditan lokal tanpa duplikat, dan operasi cloud dengan Firestore tiruan. Pengujian akun Firebase nyata dan inspeksi visual di perangkat desktop/HP perlu dilakukan sebelum penerbitan.
+Mencakup format lama/baru, 12 desain, escaping, URL, tanggal dan nomor, privasi data tamu, timezone, status publikasi, penyimpanan lokal dan cloud tiruan, format RSVP, CSV dan matriks QR. Pengujian browser desktop/HP dan Firebase sungguhan tetap diperlukan sebelum produksi.
 
 ### Checklist manual
 
-- Gunakan filter kategori, buka pratinjau dan demo, pilih seluruh jenis acara/tema, pindah tahap, dan isi detail pada layar HP maupun desktop.
-- Pastikan pratinjau berubah saat mengetik; simpan, edit, dan hapus undangan.
-- Buat tautan untuk nama tamu, buka pada tab privat, lalu periksa cover, tanggal, lokasi, hitung mundur, kontrol musik, dan konfirmasi WhatsApp.
-- Coba tautan invalid dan tautan versi lama.
-- Uji akun dan penyimpanan online mengikuti FIREBASE_SETUP.md.
-
-Hitung mundur menuju awal tanggal acara berdasarkan zona waktu perangkat pengunjung. Tombol **Simpan tanggal** menghasilkan acara kalender sepanjang hari (.ics); waktu acara ditulis sebagai deskripsi. Link menyimpan snapshot undangan, bukan URL yang ikut berubah saat data diedit. Foto dan audio menggunakan URL publik.
+- Pilih tema; buka pratinjau dan editor. Isi profil, acara tambahan, galeri, cerita dan rekening. Aktifkan/nonaktifkan amplop digital; periksa tampilan konten.
+- Simpan lokal, edit, buka dashboard, tambah nama tamu, ubah status, simpan, muat kembali, unduh CSV.
+- Buat tautan bernama dan QR, uji pemindaian QR serta semua jadwal pada kalender. Coba buka link pada browser privat/HP.
+- Verifikasi WhatsApp RSVP, kontrol musik, foto publik, dan tautan versi lama.
+- Uji publikasi dan keamanan database mengikuti FIREBASE_SETUP.md; lakukan di project pengujian sebelum produksi.
