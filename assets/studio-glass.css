@@ -331,3 +331,11 @@ footer{background:#ffffffa6;border-top:1px solid #e7ddf4}
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;animation:none!important;transition:none!important}
 }
+
+/* Contextual detail form: clear groups without additional navigation. */
+.detail-form-group{padding:17px 0;border-bottom:1px solid #e9e0f2;margin-bottom:4px}
+.detail-form-group h3{font-size:15px;color:#674197;margin:0 0 13px;font-weight:700}
+.detail-form-group .form-grid{gap:13px 16px}
+.detail-context-profile{margin:14px 0 2px}
+.detail-form-group:last-of-type{border-bottom:0}
+@media(max-width:550px){.detail-form-group{padding:14px 0}.detail-form-group .form-grid{gap:11px}}
