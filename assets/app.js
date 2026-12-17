@@ -1,10 +1,22 @@
 'use strict';
 
 const EVENTS = [['💍','Pernikahan'],['🎂','Ulang Tahun'],['👶','Aqiqah'],['✂️','Khitanan'],['🎓','Wisuda'],['🏡','Syukuran'],['🎉','Perayaan'],['🏢','Peresmian'],['🕌','Pengajian'],['✨','Acara Custom']];
+// ID template lama dipertahankan agar tautan dan undangan tersimpan tetap kompatibel.
 const THEMES = [
-  ['floral','Floral Romance','❦'],['minimal','Simple Minimal','✧'],['rustic','Rustic Garden','❧'],['dark','Royal Night','✦'],
-  ['greenish','Garden Blessing','✿'],['blue','Blue Serenity','❋'],['lav','Lavender Love','✿'],['terracotta','Terracotta','❁']
+  ['floral','Rose & Ivory','❦','Pernikahan','Mawar watercolor dan tipografi klasik di atas kertas ivory.',{event:'Pernikahan',name1:'Alya',name2:'Rizky'}],
+  ['minimal','Modern Editorial','✧','Pernikahan','Komposisi minimal, kontras lembut, dan judul editorial.',{event:'Pernikahan',name1:'Sarah',name2:'Dimas'}],
+  ['rustic','Rustic Linen','❧','Keluarga','Warna linen, garis klasik, dan nuansa hangat natural.',{event:'Syukuran',eventTitle:'Syukuran Rumah Baru',name1:'Keluarga Pratama'}],
+  ['dark','Midnight Gala','✦','Formal','Hitam elegan dengan bingkai geometris dan aksen emas.',{event:'Peresmian',eventTitle:'Grand Opening',name1:'Aruna Studio'}],
+  ['greenish','Sage Botanica','✿','Pernikahan','Botanical artwork hijau sage dengan bunga dan dedaunan.',{event:'Pernikahan',name1:'Naya',name2:'Raka'}],
+  ['blue','Azure Ceremony','◇','Formal','Palet biru malam, detail garis halus, dan komposisi seremonial.',{event:'Peresmian',eventTitle:'Annual Gathering',name1:'Aruna Creative'}],
+  ['lav','Lilac Atelier','✿','Perayaan','Lilac lembut, pita tipografis, dan bentuk lengkung feminin.',{event:'Ulang Tahun',eventTitle:'Ulang Tahun Ke-21',name1:'Nadia'}],
+  ['terracotta','Terra Studio','✺','Keluarga','Bentuk arsitektural modern, tanah liat, dan aksen peach.',{event:'Aqiqah',name1:'Aisha Zahra'}],
+  ['nusantara','Nusantara Regalia','❖','Tradisional','Ornamen terinspirasi batik dengan warna hijau dan emas.',{event:'Pernikahan',name1:'Kirana',name2:'Aditya'}],
+  ['islamic','Emerald Mihrab','✧','Religi','Lengkung mihrab dan detail geometris bernuansa emerald.',{event:'Pengajian',eventTitle:'Pengajian & Doa Bersama',name1:'Majelis Al-Hikmah'}],
+  ['birthday','Confetti Studio','✷','Perayaan','Pop editorial dengan warna ceria dan aksen konfeti abstrak.',{event:'Ulang Tahun',eventTitle:'Ulang Tahun Ke-5',name1:'Keira'}],
+  ['graduation','Graduation Archive','✦','Formal','Tipografi tegas, komposisi modern, dan aksen navy-merah.',{event:'Wisuda',eventTitle:'Graduation Day',name1:'Nadia Putri'}]
 ];
+const TEMPLATE_CATEGORIES = ['Semua','Pernikahan','Keluarga','Perayaan','Formal','Religi','Tradisional'];
 const FIREBASE_CONFIG = {apiKey:"AIzaSyBkl-6IyFPto7ZEgVAF0rCHZ_h03KWdSsA",authDomain:"undangan-f6eea.firebaseapp.com",projectId:"undangan-f6eea",appId:"1:53377017532:web:417e81f4b290c4c17592b9"};
 const STORAGE_KEY = 'janjikita_invites';
 const FIELDS = {eventTitle:120,name1:100,name2:100,date:10,time:100,venue:180,address:500,message:1000,phone:30,map:1000,photo:1000,music:1000};
@@ -14,7 +26,7 @@ const textValue = (v, n) => typeof v === 'string' ? v.slice(0,n) : '';
 const themeFor = name => THEMES.find(t => t[0] === name) || THEMES[0];
 const fresh = () => ({event:'Pernikahan',theme:'floral',eventTitle:'',name1:'',name2:'',date:'',time:'',venue:'',address:'',message:'Dengan penuh kebahagiaan, kami mengundang Bapak/Ibu/Saudara/i untuk hadir di acara kami.',phone:'',map:'',photo:'',music:''});
 let data = fresh(), editing = null, stage = 1, fbAuth = null, fbDb = null, currentUser = null, authMode = 'login', authBusy = false, saving = false, dashboardVersion = 0, toastTimer;
-let activeView = 'home';
+let activeView = 'home', previewMode = 'cover', selectedCategory = 'Semua', modalTheme = null;
 
 function cleanData(raw) {
   const result = fresh();
@@ -69,17 +81,86 @@ function view(name, scroll=true) {
   closeMenu();
   if (scroll) window.scrollTo({top:0,behavior:'instant'});
 }
-function themeArt(t) {
-  return '<div class="theme-art theme-'+t[0]+'"><span class="ornament" aria-hidden="true">'+t[2]+'</span><small>YOU ARE INVITED</small><strong>A &amp; R</strong><small>12 · 06 · 2027</small></div>';
+function sampleData(t) {
+  return {...fresh(),...t[5],theme:t[0],date:'2027-06-12',time:'10.00 WIB',venue:'Aula Taman Aruna',address:'Bandung, Jawa Barat'};
+}
+function coverDate(date) {
+  if(!validDate(date))return 'Tanggal acara';
+  const [y,m,d]=date.split('-');
+  return d+' · '+m+' · '+y;
+}
+function coverKicker(d) {
+  return d.eventTitle || (d.event==='Pernikahan'?'Undangan Pernikahan':d.event);
+}
+function initials(d) {
+  const names=[d.name1,d.name2].filter(v=>v&&v.trim());
+  const a=names.map(n=>Array.from(n.trim())[0]).join('').toUpperCase();
+  return a || 'JK';
+}
+function coverNames(d,placeholder=false,heading='div') {
+  const first=d.name1 || (placeholder?(d.event==='Pernikahan'?'Nama pertama':'Nama acara'):d.eventTitle||d.event);
+  const second=d.name2 || (placeholder&&!d.name1&&d.event==='Pernikahan'?'Nama kedua':'');
+  return '<'+heading+' class="cover-names"><span>'+esc(first)+'</span>'+(second?'<span class="cover-amp">&amp;</span><span>'+esc(second)+'</span>':'')+'</'+heading+'>';
+}
+// Satu komponen sampul untuk katalog, editor, demo, dan tamu. Teks selalu HTML yang bisa diedit.
+function coverHtml(d,opts={}) {
+  const t=themeFor(d.theme),mode=opts.mode||'thumb';
+  const thumb=mode==='thumb',guest=mode==='guest';
+  const recipient=textValue(opts.recipient,180).trim();
+  const klass='template-cover theme-'+t[0]+' cover-'+mode+(guest?' guest-cover':'')+(thumb?' theme-art':'');
+  const tag=guest?'section':'div';
+  return '<'+tag+' class="'+klass+'"'+(guest?' id="guestCover"':'')+'>'+
+    '<div class="cover-decoration" aria-hidden="true"><span></span><span></span><span></span><span></span></div>'+
+    '<div class="cover-content"><div class="cover-mark" aria-hidden="true"><span class="cover-symbol">'+t[2]+'</span><span class="cover-initials">'+esc(initials(d))+'</span></div>'+
+    '<p class="cover-kicker">'+esc(coverKicker(d))+'</p>'+
+    coverNames(d,opts.placeholder,guest?'h1':'div')+
+    '<div class="cover-divider" aria-hidden="true"><span></span><b>◇</b><span></span></div>'+
+    '<p class="cover-date">'+esc(coverDate(d.date))+'</p>'+
+    (thumb?'':'<div class="cover-recipient">Kepada Yth.<strong>'+esc(recipient||'Bapak/Ibu/Saudara/i')+'</strong></div>'+
+      (guest?'<button type="button" id="openInviteBtn" class="cover-cta">Buka undangan <span aria-hidden="true">↓</span></button>':'<span class="cover-cta" aria-hidden="true">Buka undangan ↓</span>'))+
+    '</div></'+tag+'>';
+}
+function themeArt(t,d=null) {
+  const examples={'Pernikahan':'Alya','Ulang Tahun':'Keira','Aqiqah':'Aisha Zahra','Khitanan':'Rayyan','Wisuda':'Nadia Putri','Syukuran':'Keluarga Pratama','Perayaan':'Sahabat Aruna','Peresmian':'Aruna Studio','Pengajian':'Majelis Al-Hikmah','Acara Custom':'Acara Istimewa'};
+  const item=d?{...d,theme:t[0],date:d.date||'2027-06-12',name1:d.name1||examples[d.event]||'Nama acara',name2:d.name2||(!d.name1&&d.event==='Pernikahan'?'Rizky':'')}:sampleData(t);
+  return coverHtml(item,{mode:'thumb'});
+}
+function applyTheme(id) {
+  const t=themeFor(id);
+  startNew({theme:t[0],event:t[5].event},2);
+}
+function renderThemeGrid() {
+  const items=selectedCategory==='Semua'?THEMES:THEMES.filter(t=>t[3]===selectedCategory);
+  $('themeCount').textContent=items.length+' template';
+  $('themeFilters').innerHTML=TEMPLATE_CATEGORIES.map(c=>'<button type="button" class="filter-chip'+(c===selectedCategory?' active':'')+'" data-category="'+esc(c)+'" aria-pressed="'+(c===selectedCategory)+'">'+esc(c)+'</button>').join('');
+  $('themeGrid').innerHTML=items.map(t=>'<article class="theme-card premium-card"><button type="button" class="template-thumb-button" data-demo="'+t[0]+'" aria-label="Pratinjau '+esc(t[1])+'">'+themeArt(t)+'<span class="thumb-preview">Pratinjau <span aria-hidden="true">↗</span></span></button><div class="theme-card-info"><span class="theme-category">'+esc(t[3])+'</span><h3>'+esc(t[1])+'</h3><button type="button" class="button outline" data-theme="'+t[0]+'">Gunakan template <span aria-hidden="true">→</span></button></div></article>').join('');
+}
+function openTemplateDemo(id) {
+  modalTheme=themeFor(id);
+  const t=modalTheme,d=sampleData(t);
+  $('templateDialogTitle').textContent=t[1];
+  $('templateDialogCategory').textContent=t[3];
+  $('templateDialogDescription').textContent=t[4];
+  $('templateDialogPreview').innerHTML=coverHtml(d,{mode:'demo',recipient:'Bapak/Ibu Tamu'});
+  $('templateDemoLink').href=makeShareUrl(d,'Bapak/Ibu Tamu');
+  $('templateModal').showModal();
 }
 function eventCards(selected='') {
   return EVENTS.map(([emoji,name]) => '<button type="button" class="event-card'+(selected===name?' selected':'')+'" data-event="'+esc(name)+'" aria-pressed="'+(selected===name)+'"><span aria-hidden="true">'+emoji+'</span><strong>'+esc(name)+'</strong></button>').join('');
 }
 function renderHome() {
   $('eventGrid').innerHTML = eventCards();
-  $('themeGrid').innerHTML = THEMES.map(t => '<article class="theme-card">'+themeArt(t)+'<div class="theme-card-info"><h3>'+esc(t[1])+'</h3><button type="button" class="button outline" data-theme="'+t[0]+'">Gunakan tema →</button></div></article>').join('');
+  renderThemeGrid();
+  $('heroTemplateBack').innerHTML=themeArt(themeFor('nusantara'));
+  $('heroTemplateFront').innerHTML=themeArt(themeFor('floral'));
   $('eventGrid').addEventListener('click',e => {const button=e.target.closest('[data-event]');if(button)startNew({event:button.dataset.event});});
-  $('themeGrid').addEventListener('click',e => {const button=e.target.closest('[data-theme]');if(button)startNew({theme:button.dataset.theme},2);});
+  $('themeFilters').addEventListener('click',e=>{const button=e.target.closest('[data-category]');if(button){selectedCategory=button.dataset.category;renderThemeGrid();$('themeFilters').querySelector('[aria-pressed="true"]')?.focus();}});
+  $('themeGrid').addEventListener('click',e=>{
+    const demo=e.target.closest('[data-demo]');if(demo){openTemplateDemo(demo.dataset.demo);return;}
+    const button=e.target.closest('[data-theme]');if(button)applyTheme(button.dataset.theme);
+  });
+  $('templateClose').addEventListener('click',()=>$('templateModal').close());
+  $('templateUse').addEventListener('click',()=>{if(!modalTheme)return;$('templateModal').close();applyTheme(modalTheme[0]);});
 }
 function startNew(overrides={},step=1) {
   data = {...fresh(),...overrides};
@@ -89,6 +170,7 @@ function startNew(overrides={},step=1) {
 function openBuilder(step=1) {
   $('builderTitle').textContent = editing ? 'Edit undangan' : 'Buat undanganmu';
   $('builderSubtitle').textContent = editing ? 'Perbarui detail undangan yang sudah tersimpan.' : 'Sesuaikan undanganmu hingga siap dibagikan.';
+  previewMode='cover';
   $('preview').hidden = false;
   $('previewToggle').setAttribute('aria-pressed','true');
   $('previewToggle').textContent='Sembunyikan';
@@ -119,7 +201,7 @@ function renderStage(n) {
   if(n===1) {
     section.innerHTML = '<form id="editorForm"><h2>Pilih jenis acara</h2><p>Mulai dengan acara yang ingin kamu rayakan.</p><div class="event-grid editor-events">'+eventCards(data.event)+'</div><div style="margin-top:18px">'+field('eventTitle','Judul acara (opsional)',{placeholder:'Contoh: Pernikahan Alya & Rizky'})+'</div>'+stageActions(0,'Pilih desain')+'</form>';
   } else if(n===2) {
-    section.innerHTML = '<form id="editorForm"><h2>Pilih desain undangan</h2><p>Pilih tema yang sesuai. Kamu bisa menggantinya kapan saja.</p><div class="editor-themes">'+THEMES.map(t=>'<button type="button" class="pick-card'+(data.theme===t[0]?' selected':'')+'" data-theme="'+t[0]+'" aria-pressed="'+(data.theme===t[0])+'">'+themeArt(t)+'<strong>'+esc(t[1])+'</strong></button>').join('')+'</div>'+stageActions(1,'Isi detail')+'</form>';
+    section.innerHTML = '<form id="editorForm"><h2>Pilih desain undangan</h2><p>Pilih dari 12 desain orisinal. Semua bisa digunakan untuk jenis acaramu.</p><div class="editor-themes">'+THEMES.map(t=>'<button type="button" class="pick-card'+(data.theme===t[0]?' selected':'')+'" data-theme="'+t[0]+'" aria-pressed="'+(data.theme===t[0])+'">'+themeArt(t,data)+'<strong>'+esc(t[1])+'</strong></button>').join('')+'</div>'+stageActions(1,'Isi detail')+'</form>';
   } else if(n===3) {
     section.innerHTML='<form id="editorForm"><h2>Lengkapi detail acara</h2><p>Pratinjau diperbarui saat kamu mengisi informasi di bawah ini.</p><div class="form-grid">'+
       field('name1',data.event==='Pernikahan'?'Nama mempelai pertama':'Nama penyelenggara',{required:true,placeholder:'Nama lengkap'})+
@@ -158,7 +240,7 @@ function renderStage(n) {
     });
   } else {
     $('saveBtn').addEventListener('click',saveInvite);
-    $('recipient').addEventListener('input',updateShare);
+    $('recipient').addEventListener('input',()=>{updateShare();updatePreview();});
     $('copyBtn').addEventListener('click',copyLink);
     $('shareUrl').addEventListener('click',e=>e.target.select());
     updateShare();
@@ -185,19 +267,22 @@ function validateEditor(form) {
 function namesHtml(d,placeholder=false,heading='h2') {
   const name1 = d.name1 || (placeholder?'Nama pertama':d.eventTitle||d.event);
   return '<'+heading+'>'+esc(name1)+'</'+heading+'>'+
-    (d.name2?'<span class="amp">&amp;</span><'+heading+'>'+esc(d.name2)+'</'+heading+'>':placeholder&&d.event==='Pernikahan'?'<span class="amp">&amp;</span><'+heading+'>Nama kedua</'+heading+'>':'');
+    (d.name2?'<span class="amp">&amp;</span><'+heading+'>'+esc(d.name2)+'</'+heading+'>':placeholder&&!d.name1&&d.event==='Pernikahan'?'<span class="amp">&amp;</span><'+heading+'>Nama kedua</'+heading+'>':'');
 }
 function invitationHtml(d,placeholder=false) {
   const t=themeFor(d.theme), photo=safeUrl(d.photo);
-  const kicker=d.eventTitle || (d.event==='Pernikahan'?'The Wedding Of':d.event);
-  return '<article class="invitation-card theme-'+t[0]+'"><div class="ornament" aria-hidden="true">'+t[2]+'</div><p class="invite-kicker">'+esc(kicker)+'</p>'+namesHtml(d,placeholder)+
+  const kicker=coverKicker(d);
+  return '<article class="invitation-card premium-invite theme-'+t[0]+'"><header class="invite-intro"><div class="cover-mark" aria-hidden="true"><span class="cover-symbol">'+t[2]+'</span><span class="cover-initials">'+esc(initials(d))+'</span></div><p class="invite-kicker">'+esc(kicker)+'</p>'+namesHtml(d,placeholder)+
+    '<div class="cover-divider" aria-hidden="true"><span></span><b>◇</b><span></span></div></header>'+
     '<p class="invite-message">'+esc(d.message)+'</p>'+(photo?'<img class="invite-photo" src="'+esc(photo)+'" alt="Foto acara" loading="lazy">':'')+
-    '<p class="invite-date">'+esc(dateText(d.date))+'</p>'+(d.time?'<p class="invite-meta">'+esc(d.time)+'</p>':'')+
+    '<section class="invite-detail"><p class="detail-label">Waktu &amp; tempat</p><p class="invite-date">'+esc(dateText(d.date))+'</p>'+(d.time?'<p class="invite-meta">'+esc(d.time)+'</p>':'')+
     '<div class="countdown" data-countdown="'+esc(d.date)+'" aria-label="Hitung mundur menuju hari acara"></div>'+
-    '<p class="invite-meta"><strong>'+esc(d.venue||(placeholder?'Nama tempat':''))+'</strong>'+(d.address?'<br>'+esc(d.address):'')+'</p></article>';
+    '<div class="venue-rule"></div><p class="invite-meta"><strong>'+esc(d.venue||(placeholder?'Nama tempat':''))+'</strong>'+(d.address?'<br>'+esc(d.address):'')+'</p></section></article>';
 }
 function updatePreview() {
-  $('preview').innerHTML=invitationHtml(data,true);
+  $('preview').innerHTML=previewMode==='cover'?coverHtml(data,{mode:'editor',placeholder:true,recipient:$('recipient')?.value}):invitationHtml(data,true);
+  $('previewCover')?.setAttribute('aria-pressed',String(previewMode==='cover'));
+  $('previewDetails')?.setAttribute('aria-pressed',String(previewMode==='details'));
   updateCountdowns();
 }
 function updateCountdowns() {
@@ -402,8 +487,7 @@ function showGuest(d,recipient) {
   document.title=titleFor(d)+' — JanjiKita';
   guest.className='guest theme-'+t[0];
   const who=textValue(recipient,180).trim();
-  guest.innerHTML='<section class="guest-cover" id="guestCover"><div class="ornament" aria-hidden="true">'+t[2]+'</div><p class="invite-kicker">'+esc(d.eventTitle||d.event)+'</p>'+namesHtml(d,false,'h1')+
-    '<p class="invite-date">'+esc(dateText(d.date))+'</p><div class="guest-to">Kepada Yth.<strong>'+esc(who||'Bapak/Ibu/Saudara/i')+'</strong></div><button type="button" id="openInviteBtn" class="guest-button">Buka undangan ↓</button></section>'+
+  guest.innerHTML=coverHtml(d,{mode:'guest',recipient:who})+
     '<section class="guest-body" id="guestBody" hidden>'+invitationHtml(d)+
     '<div class="guest-actions">'+(map?'<a class="guest-button" href="'+esc(map)+'" target="_blank" rel="noopener noreferrer">Lihat lokasi ↗</a>':'')+
     (validDate(d.date)?'<button type="button" class="guest-button" id="calendarBtn">Simpan tanggal</button>':'')+
@@ -439,6 +523,8 @@ function init() {
     });
     $('menuBtn').addEventListener('click',()=>{if(!$('mobileMenu').hidden){closeMenu();return;}$('mobileMenu').hidden=false;$('menuBtn').setAttribute('aria-expanded','true');$('menuBtn').setAttribute('aria-label','Tutup menu');});
     $('leaveBuilder').addEventListener('click',()=>editing?showDashboard():view('home'));
+    $('previewCover').addEventListener('click',()=>{previewMode='cover';$('preview').hidden=false;$('previewToggle').textContent='Sembunyikan';$('previewToggle').setAttribute('aria-pressed','true');updatePreview();});
+    $('previewDetails').addEventListener('click',()=>{previewMode='details';$('preview').hidden=false;$('previewToggle').textContent='Sembunyikan';$('previewToggle').setAttribute('aria-pressed','true');updatePreview();});
     $('previewToggle').addEventListener('click',()=>{$('preview').hidden=!$('preview').hidden;$('previewToggle').textContent=$('preview').hidden?'Tampilkan':'Sembunyikan';$('previewToggle').setAttribute('aria-pressed',String(!$('preview').hidden));});
     $('accountBtn').addEventListener('click',openAccount);
     $('mobileAccount').addEventListener('click',openAccount);

@@ -27,7 +27,7 @@ function app() {
 
 test('theme and event defaults, old dates, and allowed fields',()=>{
   const {run}=app();
-  assert.equal(run("THEMES.length"),8);
+  assert.equal(run("THEMES.length"),12);
   assert.equal(run("EVENTS.length"),10);
   assert.equal(run("cleanData({name1:'Alya',theme:'unknown',event:'unknown',id:'private'}).theme"),'floral');
   assert.equal(run("Object.hasOwn(cleanData({id:'private'}),'id')"),false);
@@ -89,4 +89,33 @@ test('Firestore calls use owner collection and same doc for edits (mock)',async(
   await run("saveInvite()");
   assert.equal(records.size,1);
   assert.equal(records.get('doc1').name1,'Alya revisi');
+});
+
+test('all 12 original styles are renderable in gallery, editor, guest and detail',()=>{
+  const {run}=app();
+  const ids=JSON.parse(run("JSON.stringify(THEMES.map(t=>t[0]))"));
+  assert.equal(new Set(ids).size,12);
+  for(const oldId of ['floral','minimal','rustic','dark','greenish','blue','lav','terracotta'])assert(ids.includes(oldId));
+  for(const id of ids){
+    const theme=JSON.stringify(id);
+    assert.equal(run("cleanData({theme:"+theme+"}).theme"),id);
+    for(const mode of ['thumb','editor','demo','guest']){
+      const html=run("coverHtml(sampleData(themeFor("+theme+")),{mode:"+JSON.stringify(mode)+"})");
+      assert(html.includes("theme-"+id));
+      assert(html.includes("cover-names"));
+      assert(html.includes("12 · 06 · 2027"));
+      if(mode==='guest')assert(html.includes('id="openInviteBtn"'));
+    }
+    assert(run("invitationHtml(sampleData(themeFor("+theme+")))").includes("theme-"+id));
+    assert(run("decodeInvite(encodeInvite(sampleData(themeFor("+theme+")))).theme")===id);
+  }
+});
+test('real cover renders escaped personalization without fake second name',()=>{
+  const {run}=app();
+  const html=run("coverHtml({...fresh(),name1:'Alya <script>',eventTitle:'<img>',date:'2028-07-01'},{mode:'guest',recipient:'<img src=x onerror=alert(1)>'})");
+  assert(html.includes("Alya &lt;script&gt;"));
+  assert(html.includes("&lt;img"));
+  assert(!html.includes("<img src=x"));
+  assert(!html.includes("Nama kedua"));
+  assert(html.includes("01 · 07 · 2028"));
 });
