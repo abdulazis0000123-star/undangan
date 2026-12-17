@@ -1,6 +1,22 @@
 'use strict';
 
-const EVENTS = [['💍','Pernikahan'],['🎂','Ulang Tahun'],['👶','Aqiqah'],['✂️','Khitanan'],['🎓','Wisuda'],['🏡','Syukuran'],['🎉','Perayaan'],['🏢','Peresmian'],['🕌','Pengajian'],['✨','Acara Custom']];
+// Original, reusable vector artwork — each category is recognizable at small sizes.
+const EVENTS = [['wedding','Pernikahan'],['birthday','Ulang Tahun'],['aqiqah','Aqiqah'],['khitanan','Khitanan'],['graduation','Wisuda'],['thanksgiving','Syukuran'],['celebration','Perayaan'],['opening','Peresmian'],['pengajian','Pengajian'],['custom','Acara Custom']];
+const EVENT_ICONS = Object.freeze({
+  wedding:'<circle class="icon-tint" cx="12.5" cy="20" r="7.2"/><circle cx="12.5" cy="20" r="7.2"/><circle cx="23.5" cy="20" r="7.2"/><path class="icon-tint" d="m12.5 12.8-4.2-4.1 2.1-2.6h4.2l2.1 2.6Z"/><path d="m12.5 12.8-4.2-4.1 2.1-2.6h4.2l2.1 2.6Z M9 8.7h7 M26.5 5v6 M23.5 8h6"/>',
+  birthday:'<path class="icon-tint" d="M7 20a3 3 0 0 1 3-3h16a3 3 0 0 1 3 3v10H7Z"/><path d="M7 20a3 3 0 0 1 3-3h16a3 3 0 0 1 3 3v10H7Z M5 30h26 M7 22c2.8 0 2.8 3 5.5 3s2.8-3 5.5-3 2.8 3 5.5 3 2.8-3 5.5-3 M12 17v-5 M18 17V9 M24 17v-5 M12 8c-2 2-2 3 0 4 2-1 2-2 0-4 M18 4c-2.5 2.8-2.2 4 0 5 2.2-1 2.5-2.2 0-5 M24 8c-2 2-2 3 0 4 2-1 2-2 0-4"/>',
+  aqiqah:'<path class="icon-tint" d="M5 16h26v4a12 12 0 0 1-12 12h-2A12 12 0 0 1 5 20Z"/><path d="M5 16h26v4a12 12 0 0 1-12 12h-2A12 12 0 0 1 5 20Z M5 16V7a11 11 0 0 1 13 9 M9 32h18 M9 22h18 M18 16l-5-6"/><path d="M25 4v6 M22 7h6 M31 11v4 M29 13h4"/>',
+  khitanan:'<path class="icon-tint" d="M10 14V9l8-4 8 4v5Z M9 15h18v4a9 9 0 0 1-18 0Z"/><path d="M10 14V9l8-4 8 4v5 M9 15h18v4a9 9 0 0 1-18 0Z M7 32c.4-4.2 4.5-6 11-6s10.6 1.8 11 6 M16 21c1.1 1.3 2.9 1.3 4 0 M31 7v6 M28 10h6"/><circle cx="14.5" cy="17.7" r=".7" fill="currentColor" stroke="none"/><circle cx="21.5" cy="17.7" r=".7" fill="currentColor" stroke="none"/>',
+  graduation:'<path class="icon-tint" d="m3 13 15-7 15 7-15 7Z M9 16v9c4.5 4.5 13.5 4.5 18 0v-9L18 20Z"/><path d="m3 13 15-7 15 7-15 7Z M9 16v9c4.5 4.5 13.5 4.5 18 0v-9 M18 13l13 2.7V25 M31 25l-2 5h4Z"/>',
+  thanksgiving:'<path class="icon-tint" d="m6 16 12-10 12 10v15H6Z"/><path d="m3 18 15-12 15 12 M6 16v15h24V16 M24 10V7h4v6 M18 27l-5.2-5.1a3.1 3.1 0 0 1 4.4-4.3l.8.8.8-.8a3.1 3.1 0 0 1 4.4 4.3Z"/>',
+  celebration:'<path class="icon-tint" d="m6 30 5-18 13 13Z"/><path d="m6 30 5-18 13 13Z M8.2 23l7.8 4.5 M10 17l11 7 M15 9l2-4 M22 8l3-3 M24 14l7-3 M27 23l4 1 M20 16c2-4 2-6 1-8 M29 5v4 M27 7h4"/><circle cx="27" cy="17" r="1" fill="currentColor" stroke="none"/>',
+  opening:'<path class="icon-tint" d="M5 6h26v5H5Z M6 11h4v20H6Z M26 11h4v20h-4Z"/><path d="M5 6h26v5H5Z M6 11v20h4V11 M26 11v20h4V11 M3 31h10 M23 31h10 M10 20h16 M18 20c-4 0-7-2-6-4 1-2 4-1 6 4 2-5 5-6 6-4 1 2-2 4-6 4Z M18 20l-4 6 M18 20l4 6"/><circle cx="18" cy="20" r="1.2" fill="currentColor" stroke="none"/>',
+  pengajian:'<path class="icon-tint" d="M9 19c0-5.5 9-8.5 9-12 0 3.5 9 6.5 9 12v12H9Z"/><path d="M9 19c0-5.5 9-8.5 9-12 0 3.5 9 6.5 9 12 M9 19h18v12H9Z M4 31V13l2-3 2 3v18 M28 31V13l2-3 2 3v18 M3 31h30 M15 31v-6a3 3 0 0 1 6 0v6 M22 3a3.7 3.7 0 1 0 4.5 4.5A4 4 0 0 1 22 3Z"/>',
+  custom:'<path class="icon-tint" d="M17 4c1.7 8 4 10.3 12 12-8 1.7-10.3 4-12 12C15.3 20 13 17.7 5 16 13 14.3 15.3 12 17 4Z"/><path d="M17 4c1.7 8 4 10.3 12 12-8 1.7-10.3 4-12 12C15.3 20 13 17.7 5 16 13 14.3 15.3 12 17 4Z M29 3v8 M25 7h8 M28 25v7 M24.5 28.5h7"/>'
+});
+function eventIcon(key){
+  return '<span class="event-icon" aria-hidden="true"><svg viewBox="0 0 36 36" width="36" height="36" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" focusable="false" aria-hidden="true" data-icon="'+key+'">'+EVENT_ICONS[key]+'</svg></span>';
+}
 // ID template lama dipertahankan agar tautan dan undangan tersimpan tetap kompatibel.
 const THEMES = [
   ['floral','Rose & Ivory','❦','Pernikahan','Mawar watercolor dan tipografi klasik di atas kertas ivory.',{event:'Pernikahan',name1:'Alya',name2:'Rizky'}],
@@ -116,7 +132,7 @@ function setNavCurrent(name){
 function view(name,mode='push'){
   if(!Object.hasOwn(PAGE_ROUTES,name))name='home';
   activeView=name;
-  for(const id of Object.keys(PAGE_ROUTES))$(id).hidden=id!==name;
+  for(const id of Object.keys(PAGE_ROUTES))$('page-'+id).hidden=id!==name;
   closeMenu();setNavCurrent(name);
   document.title=PAGE_TITLES[name]+' — JanjiKita Studio';
   const hash='#'+PAGE_ROUTES[name];
@@ -200,7 +216,7 @@ function openTemplateDemo(id) {
   $('templateModal').showModal();
 }
 function eventCards(selected='') {
-  return EVENTS.map(([emoji,name]) => '<button type="button" class="event-card'+(selected===name?' selected':'')+'" data-event="'+esc(name)+'" aria-pressed="'+(selected===name)+'"><span aria-hidden="true">'+emoji+'</span><strong>'+esc(name)+'</strong></button>').join('');
+  return EVENTS.map(([icon,name]) => '<button type="button" class="event-card'+(selected===name?' selected':'')+'" data-event="'+esc(name)+'" aria-pressed="'+(selected===name)+'">'+eventIcon(icon)+'<strong>'+esc(name)+'</strong></button>').join('');
 }
 function renderHome() {
   $('eventGrid').innerHTML = eventCards();
