@@ -286,8 +286,8 @@ test('route markup keeps the six views separate and every mobile navbar destinat
 test('glass stylesheet and responsive navigation are wired with release-versioned assets',()=>{
   const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
   const css=fs.readFileSync(path.join(__dirname,'../assets/studio-glass.css'),'utf8');
-  assert(html.includes('assets/studio-glass.css?v=studio-icons-5'));
-  assert(html.includes('assets/app.js?v=studio-icons-5'));
+  assert(html.includes('assets/studio-glass.css?v=studio-navigation-6'));
+  assert(html.includes('assets/app.js?v=studio-navigation-6'));
   assert(html.includes('class="navigation"')&&html.includes('class="bottom-navbar"'));
   assert(css.includes('backdrop-filter:blur')&&css.includes('prefers-reduced-motion'));
   assert(css.includes('--accent:#7445b4'));
@@ -315,4 +315,28 @@ test('route fragments never target actual page elements and cause native anchor 
   for(const slug of ['home','beranda','acara','tema','fitur','undangan','buat']){
     assert(!html.includes('id="'+slug+'"'),slug);
   }
+});
+
+
+test('all primary, mobile and quick navigation links use accessible matching vector icons',()=>{
+  const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+  const header=html.slice(html.indexOf('<header'),html.indexOf('</header>'));
+  const links=Array.from(header.matchAll(/<a[^>]*data-nav="([^"]+)"[^>]*>(.*?)<\/a>/g));
+  assert.equal(links.length,15);
+  const byKey=new Map();
+  for(const [,key,body] of links){
+    assert(body.includes('data-nav-icon="'+key+'"'),key);
+    assert(body.includes('aria-hidden="true" focusable="false"'),key);
+    const svg=body.match(/<svg.*?<\/svg>/)[0];
+    if(byKey.has(key))assert.equal(svg,byKey.get(key));else byKey.set(key,svg);
+  }
+  assert.equal(byKey.size,6);
+  assert(header.includes('data-nav-icon="menu"')&&header.includes('data-nav-icon="close"'));
+  assert(header.includes('data-nav-icon="account"'));
+  assert(header.includes('id="accountLabel"')&&header.includes('id="mobileAccountLabel"'));
+  const js=fs.readFileSync(path.join(__dirname,'../assets/app.js'),'utf8');
+  assert(js.includes("$('accountLabel').textContent")&&js.includes("$('mobileAccountLabel').textContent"));
+  const css=fs.readFileSync(path.join(__dirname,'../assets/studio-glass.css'),'utf8');
+  assert(css.includes('.bottom-navbar .nav-icon{width:25px;height:25px}'));
+  assert(css.includes('.menu-button[aria-expanded="true"] .menu-close-icon{display:block}'));
 });
