@@ -101,10 +101,20 @@ function closeMenu() {
   $('menuBtn').setAttribute('aria-expanded','false');
   $('menuBtn').setAttribute('aria-label','Buka menu');
 }
+function setNavCurrent(name){
+  document.querySelectorAll('[data-nav]').forEach(el=>{if(el.dataset.nav===name)el.setAttribute('aria-current',['home','builder','dashboard'].includes(name)?'page':'location');else el.removeAttribute('aria-current');});
+}
+function syncNavigation(){
+  if(activeView!=='home')return;
+  let current='home';const limit=window.innerWidth<=1030?120:154;
+  for(const name of ['acara','tema','fitur'])if($(name).getBoundingClientRect().top<=limit)current=name;
+  setNavCurrent(current);
+}
 function view(name, scroll=true) {
   activeView = name;
   for (const id of ['home','builder','dashboard']) $(id).hidden = id !== name;
   closeMenu();
+  setNavCurrent(name);
   if (scroll) window.scrollTo({top:0,behavior:'instant'});
 }
 function sampleData(t) {
@@ -177,8 +187,8 @@ function eventCards(selected='') {
 function renderHome() {
   $('eventGrid').innerHTML = eventCards();
   renderThemeGrid();
-  $('heroTemplateBack').innerHTML=themeArt(themeFor('nusantara'));
-  $('heroTemplateFront').innerHTML=themeArt(themeFor('floral'));
+  $('heroTemplateBack').innerHTML=themeArt(themeFor('lav'));
+  $('heroTemplateFront').innerHTML=themeArt(themeFor('pearl-vow'));
   $('eventGrid').addEventListener('click',e => {const button=e.target.closest('[data-event]');if(button)startNew({event:button.dataset.event});});
   $('themeFilters').addEventListener('click',e=>{const button=e.target.closest('[data-category]');if(button){selectedCategory=button.dataset.category;renderThemeGrid();$('themeFilters').querySelector('[aria-pressed="true"]')?.focus();}});
   $('themeGrid').addEventListener('click',e=>{
@@ -565,11 +575,13 @@ function init() {
     catch{guestMode();$('guest').className='guest theme-minimal';$('guest').innerHTML='<div class="guest-error"><h1>Undangan tidak dapat dibuka</h1><p>Tautan mungkin tidak lengkap atau sudah rusak. Minta pengirim membagikan tautannya kembali.</p><a class="guest-button" href="'+esc(location.pathname)+'">Ke JanjiKita</a></div>';}
   }else{
     renderHome();initFirebase();
+    let navFrame=0;window.addEventListener('scroll',()=>{if(!navFrame)navFrame=requestAnimationFrame(()=>{navFrame=0;syncNavigation();});},{passive:true});
+    syncNavigation();
     document.addEventListener('click',e=>{
       const btn=e.target.closest('[data-go]');
       if(btn){e.preventDefault();if(btn.dataset.go==='home')view('home');if(btn.dataset.go==='dashboard')showDashboard();if(btn.dataset.go==='new')startNew();}
       const link=e.target.closest('[data-section]');
-      if(link){e.preventDefault();view('home',false);$(link.dataset.section).scrollIntoView({behavior:'smooth'});}
+      if(link){e.preventDefault();view('home',false);setNavCurrent(link.dataset.section);$(link.dataset.section).scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});}
     });
     $('menuBtn').addEventListener('click',()=>{if(!$('mobileMenu').hidden){closeMenu();return;}$('mobileMenu').hidden=false;$('menuBtn').setAttribute('aria-expanded','true');$('menuBtn').setAttribute('aria-label','Tutup menu');});
     $('leaveBuilder').addEventListener('click',()=>editing?showDashboard():view('home'));
