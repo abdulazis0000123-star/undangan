@@ -236,3 +236,30 @@ test('each template has theme CSS and unique IDs',()=>{
   const ids=JSON.parse(run("JSON.stringify(THEMES.map(t=>t[0]))"));
   for(const id of ids)assert(css.includes('.theme-'+id+'{'),id);
 });
+
+test('navbar marks active view or section without changing guest data',()=>{
+  const {run,context,elements}=app();
+  const nav=['home','acara','tema','fitur','dashboard','builder'].map(nav=>({dataset:{nav},attrs:{},setAttribute(k,v){this.attrs[k]=v},removeAttribute(k){delete this.attrs[k]}}));
+  context.document.querySelectorAll=selector=>{assert.equal(selector,'[data-nav]');return nav};
+  run("setNavCurrent('dashboard')");
+  assert.equal(nav[4].attrs['aria-current'],'page');assert.equal(nav[0].attrs['aria-current'],undefined);
+  run("setNavCurrent('tema')");
+  assert.equal(nav[2].attrs['aria-current'],'location');assert.equal(nav[4].attrs['aria-current'],undefined);
+  run("['acara','tema','fitur'].forEach(id=>$(id))");
+  context.window.innerWidth=390;
+  const positions={acara:-100,tema:100,fitur:1000};
+  for(const [id,top] of Object.entries(positions))elements.get(id).getBoundingClientRect=()=>({top});
+  run("activeView='home';syncNavigation()");
+  assert.equal(nav[2].attrs['aria-current'],'location');
+  run("activeView='builder';setNavCurrent('builder');syncNavigation()");
+  assert.equal(nav[5].attrs['aria-current'],'page');
+});
+test('glass stylesheet and responsive navigation are wired with release-versioned assets',()=>{
+  const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+  const css=fs.readFileSync(path.join(__dirname,'../assets/studio-glass.css'),'utf8');
+  assert(html.includes('assets/studio-glass.css?v=studio-glass-3'));
+  assert(html.includes('assets/app.js?v=studio-glass-3'));
+  assert(html.includes('class="navigation"')&&html.includes('class="bottom-navbar"'));
+  assert(css.includes('backdrop-filter:blur')&&css.includes('prefers-reduced-motion'));
+  assert(css.includes('--accent:#7445b4'));
+});
