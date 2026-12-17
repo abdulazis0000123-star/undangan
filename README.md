@@ -4,6 +4,10 @@ Website pembuat undangan digital dengan empat langkah: pilih acara, desain, deta
 
 Katalog memiliki filter untuk 10 jenis acara; editor merekomendasikan desain sesuai acara (minimal dua pilihan) dengan opsi untuk melihat semua 32 desain. ID 12 template lama tetap kompatibel.
 
+## Antarmuka Glass Studio
+
+Tema ungu dan putih, navbar desktop mengambang dengan indikator halaman aktif, serta navigasi cepat bawah di ponsel. Kartu katalog, editor, dashboard, dan dialog menggunakan permukaan transparan dengan blur terkontrol dan transisi; dukungan prefers-reduced-motion. Desain sampul dan halaman tamu setiap template tetap menggunakan palet asli.
+
 ## Perlengkapan undangan
 
 - Profil penyelenggara atau mempelai: foto, nama orang tua, perkenalan.
@@ -30,6 +34,7 @@ Buka http://localhost:8000/. Untuk produksi gunakan hosting HTTPS. Salin seluruh
 
 - `index.html`: beranda, editor, dashboard, halaman tamu, dialog akun.
 - `assets/style.css`: gaya dasar dan tata letak responsif.
+- `assets/studio-glass.css`: tema antarmuka ungu-putih dan navbar responsif.
 - `assets/templates.css`: 32 template premium, sampul, katalog, dan pratinjau.
 - `assets/templates/`: ilustrasi orisinal, WebP.
 - `assets/fonts/`: Bodoni Moda dan Jost, lisensi SIL Open Font License.

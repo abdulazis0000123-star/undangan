@@ -4,12 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
-  <meta name="theme-color" content="#f9f7f1">
+  <meta name="theme-color" content="#f7f3ff">
   <meta name="description" content="Buat undangan digital untuk setiap momen. Pilih desain, isi detail, dan bagikan ke orang tersayang.">
   <title>JanjiKita — Undangan digital untuk setiap momen</title>
-  <link rel="stylesheet" href="assets/style.css?v=studio-collection-2">
-  <link rel="stylesheet" href="assets/templates.css?v=studio-collection-2">
-  <link rel="stylesheet" href="assets/features.css?v=studio-collection-2">
+  <link rel="stylesheet" href="assets/style.css?v=studio-glass-3">
+  <link rel="stylesheet" href="assets/templates.css?v=studio-glass-3">
+  <link rel="stylesheet" href="assets/features.css?v=studio-glass-3">
+  <link rel="stylesheet" href="assets/studio-glass.css?v=studio-glass-3">
 </head>
 <body>
   <a class="skip" href="#main">Lewati ke konten</a>
@@ -17,23 +18,30 @@
     <div class="container header-inner">
       <a class="brand" href="#" data-go="home" aria-label="JanjiKita, beranda">janji<span>kita.</span></a>
       <nav class="navigation" id="navigation" aria-label="Navigasi utama">
-        <a href="#acara" data-section="acara">Jenis acara</a>
-        <a href="#tema" data-section="tema">Tema</a>
-        <a href="#fitur" data-section="fitur">Fitur</a>
+        <a href="#" data-go="home" data-nav="home" aria-current="page">Beranda</a>
+        <a href="#acara" data-section="acara" data-nav="acara">Jenis acara</a>
+        <a href="#tema" data-section="tema" data-nav="tema">Template</a>
+        <a href="#fitur" data-section="fitur" data-nav="fitur">Fitur</a>
       </nav>
       <div class="header-actions">
         <button class="button quiet account" id="accountBtn" type="button">Masuk</button>
-        <button class="button outline dashboard-button" data-go="dashboard" type="button">Undangan saya</button>
-        <button class="button primary header-create" data-go="new" type="button">Buat undangan</button>
+        <button class="button outline dashboard-button" data-go="dashboard" data-nav="dashboard" type="button">Undangan saya</button>
+        <button class="button primary header-create" data-go="new" data-nav="builder" type="button">Buat undangan</button>
         <button class="button menu-button" id="menuBtn" aria-controls="mobileMenu" aria-expanded="false" aria-label="Buka menu" type="button"><span></span><span></span><span></span></button>
       </div>
     </div>
     <nav class="mobile-menu" id="mobileMenu" hidden aria-label="Navigasi seluler">
-      <a href="#acara" data-section="acara">Jenis acara</a>
-      <a href="#tema" data-section="tema">Tema</a>
-      <a href="#fitur" data-section="fitur">Fitur</a>
+      <a href="#acara" data-section="acara" data-nav="acara">Jenis acara</a>
+      <a href="#tema" data-section="tema" data-nav="tema">Template</a>
+      <a href="#fitur" data-section="fitur" data-nav="fitur">Fitur</a>
       <button id="mobileAccount" class="button outline" type="button">Masuk / Daftar</button>
       <button class="button outline" data-go="dashboard" type="button">Undangan saya</button>
+    </nav>
+    <nav class="bottom-navbar" aria-label="Navigasi cepat">
+      <button type="button" data-go="home" data-nav="home" aria-current="page"><span class="nav-icon" aria-hidden="true">⌂</span><span>Beranda</span></button>
+      <button type="button" data-section="acara" data-nav="acara"><span class="nav-icon" aria-hidden="true">◇</span><span>Acara</span></button>
+      <button type="button" data-section="tema" data-nav="tema"><span class="nav-icon" aria-hidden="true">▧</span><span>Template</span></button>
+      <button type="button" data-go="dashboard" data-nav="dashboard"><span class="nav-icon" aria-hidden="true">▤</span><span>Undangan</span></button>
     </nav>
   </header>
   <main id="main">
@@ -41,16 +49,17 @@
       <section class="hero">
         <div class="container hero-inner">
           <div class="hero-copy">
-            <p class="eyebrow">UNDANGAN DIGITAL JANJIKITA</p>
+            <p class="eyebrow hero-eyebrow">JANJIKITA STUDIO</p>
             <h1>Momen berarti.<br>Undangan yang<br><em>tak terlupa.</em></h1>
-            <p class="hero-lead">Rayakan hari istimewa dengan undangan digital yang terasa personal. Desain cantik, mudah dibuat, dan siap dibagikan kepada orang tersayang.</p>
+            <p class="hero-lead">Buat undangan digital yang terasa personal. Pilih dari 32 desain, lengkapi cerita acaramu, lalu bagikan kepada orang tersayang.</p>
             <div class="button-row hero-actions">
               <button class="button primary large" data-go="new" type="button">Mulai buat undangan <span aria-hidden="true">→</span></button>
               <a class="button outline large" href="#tema" data-section="tema">Jelajahi tema</a>
             </div>
-            <div class="hero-note"><span class="checkmark">✓</span> Mulai gratis <span class="checkmark">✓</span> Tanpa instal aplikasi <span class="checkmark">✓</span> Ramah HP</div>
+            <div class="hero-note"><span><b>✓</b> Mulai gratis</span><span><b>✓</b> Tanpa instal aplikasi</span><span><b>✓</b> Ramah HP</span></div>
           </div>
           <div class="hero-visual" aria-hidden="true">
+            <div class="visual-glass-board"></div>
             <div class="visual-halo"></div>
             <div class="sample-card sample-back" id="heroTemplateBack"></div>
             <div class="sample-card sample-front" id="heroTemplateFront"></div>
@@ -59,18 +68,18 @@
         </div>
       </section>
       <section class="section container" id="acara">
-        <div class="section-heading"><div><p class="eyebrow">UNTUK SETIAP PERAYAAN</p><h2>Hari istimewamu, caramu.</h2></div><p>Pilih jenis acara untuk memulai. Kamu bisa menyesuaikan setiap detailnya.</p></div>
+        <div class="section-heading"><div><h2>Hari istimewamu, caramu.</h2></div><p>Pilih jenis acara untuk memulai. Kamu bisa menyesuaikan setiap detailnya.</p></div>
         <div class="event-grid" id="eventGrid"></div>
       </section>
       <section class="section theme-section" id="tema">
         <div class="container">
-          <div class="section-heading"><div><p class="eyebrow">KOLEKSI DESAIN</p><h2>Temukan gaya favoritmu.</h2></div><p>32 desain orisinal untuk 10 jenis acara. Pilih kategori acara dan lihat pratinjau sebelum menggunakan template.</p></div>
+          <div class="section-heading"><div><h2>Temukan gaya favoritmu.</h2></div><p>32 desain orisinal untuk 10 jenis acara. Pilih kategori acara dan lihat pratinjau sebelum menggunakan template.</p></div>
           <div class="template-toolbar"><div class="theme-filters" id="themeFilters" aria-label="Kategori template"></div><span class="template-count" id="themeCount" aria-live="polite"></span></div>
           <div class="theme-grid" id="themeGrid"></div>
         </div>
       </section>
       <section class="section container" id="fitur">
-        <div class="section-heading"><div><p class="eyebrow">BUAT TANPA RIBET</p><h2>Semua yang kamu butuhkan.</h2></div><p>Atur undangan dari satu tempat, langsung melalui browser.</p></div>
+        <div class="section-heading"><div><h2>Semua yang kamu butuhkan.</h2></div><p>Atur undangan dari satu tempat, langsung melalui browser.</p></div>
         <div class="feature-grid">
           <article class="feature"><span class="feature-icon" aria-hidden="true">◐</span><h3>Pratinjau langsung</h3><p>Lihat perubahan desain dan isi undangan saat kamu mengetik.</p></article>
           <article class="feature"><span class="feature-icon" aria-hidden="true">✦</span><h3>Foto dan musik</h3><p>Tambahkan foto serta musik dari URL publik untuk membuat undangan lebih personal.</p></article>
@@ -82,7 +91,7 @@
           <article class="feature"><span class="feature-icon" aria-hidden="true">▦</span><h3>Daftar tamu & QR</h3><p>Kelola nama penerima, pantau status, ekspor CSV, dan unduh QR undangan.</p></article>
         </div>
       </section>
-      <section class="container closing"><div><p class="eyebrow">MULAI HARI INI</p><h2>Siapkan undangan untuk momenmu.</h2></div><button class="button primary large" data-go="new" type="button">Buat undangan sekarang →</button></section>
+      <section class="container closing"><div><h2>Siapkan undangan untuk momenmu.</h2></div><button class="button primary large" data-go="new" type="button">Buat undangan sekarang →</button></section>
     </div>
     <section class="workspace" id="builder" hidden>
       <div class="container">
@@ -137,8 +146,8 @@
   <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <script defer src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
-  <script defer src="assets/qr.js?v=studio-collection-2"></script>
-  <script defer src="assets/features.js?v=studio-collection-2"></script>
-  <script defer src="assets/app.js?v=studio-collection-2"></script>
+  <script defer src="assets/qr.js?v=studio-glass-3"></script>
+  <script defer src="assets/features.js?v=studio-glass-3"></script>
+  <script defer src="assets/app.js?v=studio-glass-3"></script>
 </body>
 </html>
