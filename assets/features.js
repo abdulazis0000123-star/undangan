@@ -49,23 +49,27 @@ function extraField(key,label,value='',opts={}){
   return '<label class="field">'+esc(label)+(opts.area?'<textarea '+attrs+' rows="2">'+esc(value)+'</textarea>':'<input type="'+(opts.type||'text')+'" '+attrs+' value="'+esc(value)+'">')+'</label>';
 }
 const ROW_LABELS={
-  events:{title:'Nama acara (Akad, Resepsi, dll.)',date:'Tanggal',time:'Jam mulai',venue:'Tempat',address:'Alamat',map:'URL Google Maps'},
+  events:{title:'Nama agenda',date:'Tanggal',time:'Jam mulai',venue:'Tempat',address:'Alamat',map:'URL Google Maps'},
   gallery:{url:'URL foto',caption:'Keterangan foto'},
   story:{date:'Waktu / tahun',title:'Judul momen',text:'Cerita singkat'},
   gifts:{bank:'Bank / e-wallet',holder:'Nama pemilik',number:'Nomor rekening / nomor e-wallet'}
 };
-function rowHtml(type,row={}){
-  return '<div class="module-row" data-module-row="'+type+'"><div class="module-row-head"><strong>'+({events:'Detail acara',gallery:'Foto',story:'Momen',gifts:'Rekening'})[type]+'</strong><button class="text-button remove-row" type="button" data-remove-row aria-label="Hapus item">Hapus</button></div><div class="form-grid">'+Object.entries(EXTRA_SCHEMA[type]).map(([key,max])=>extraField(type+'_'+key,ROW_LABELS[type][key],row[key]||'',{max,type:key==='date'&&type==='events'?'date':key==='time'?'time':['map','url'].includes(key)?'url':'text',area:key==='text'||key==='address'})).join('')+'</div></div>';
+function rowHtml(type,row={},event='Acara Custom'){
+  return '<div class="module-row" data-module-row="'+type+'"><div class="module-row-head"><strong>'+({events:'Detail acara',gallery:'Foto',story:'Momen',gifts:'Rekening'})[type]+'</strong><button class="text-button remove-row" type="button" data-remove-row aria-label="Hapus item">Hapus</button></div><div class="form-grid">'+Object.entries(EXTRA_SCHEMA[type]).map(([key,max])=>extraField(type+'_'+key,type==='events'&&key==='title'?'Nama agenda':ROW_LABELS[type][key],row[key]||'',{max,placeholder:type==='events'&&key==='title'?eventDetailSpec(event).scheduleExample:'',type:key==='date'&&type==='events'?'date':key==='time'?'time':['map','url'].includes(key)?'url':'text',area:key==='text'||key==='address'})).join('')+'</div></div>';
 }
-function moduleList(type,rows){return '<div data-module-list="'+type+'">'+rows.map(r=>rowHtml(type,r)).join('')+'</div><button type="button" class="button outline module-add" data-add-row="'+type+'">+ '+({events:'Tambah acara',gallery:'Tambah foto',story:'Tambah momen',gifts:'Tambah rekening'})[type]+'</button><small class="hint">Maksimal '+EXTRA_LIMITS[type]+' item.</small>';}
+function moduleList(type,rows,event='Acara Custom'){return '<div data-module-list="'+type+'">'+rows.map(r=>rowHtml(type,r,event)).join('')+'</div><button type="button" class="button outline module-add" data-add-row="'+type+'">+ '+({events:'Tambah acara',gallery:'Tambah foto',story:'Tambah momen',gifts:'Tambah rekening'})[type]+'</button><small class="hint">Maksimal '+EXTRA_LIMITS[type]+' item.</small>';}
 function module(title,description,body,open=false){return '<details class="studio-module" '+(open?'open':'')+'><summary><span><strong>'+title+'</strong><small>'+description+'</small></span><span aria-hidden="true">+</span></summary><div class="module-content">'+body+'</div></details>';}
+function eventProfileEditor(d){
+  const x=cleanExtras(d.extras),spec=eventDetailSpec(d.event),second=hasSecondProfile(d);
+  const profileFields=extraField('portrait1',spec.portrait,x.portrait1,{type:'url',max:800})+extraField('parent1',spec.meta1,x.parent1,{max:180,placeholder:d.event==='Ulang Tahun'?'Contoh: 7 tahun':''})+extraField('parent2',second&&d.event!=='Pernikahan'?'Keluarga / keterangan profil kedua':spec.meta2,x.parent2,{max:180})+extraField('bio1',spec.bio,x.bio1,{area:true})+(second?extraField('portrait2',d.event==='Pernikahan'?'Foto mempelai kedua':'Foto profil tambahan',x.portrait2,{type:'url',max:800})+extraField('bio2',d.event==='Pernikahan'?'Perkenalan mempelai kedua':'Perkenalan tambahan',x.bio2,{area:true}):'');
+  return '<div class="detail-context-profile">'+module(spec.profile,'Informasi khusus '+esc(d.event)+' (opsional)','<div class="form-grid">'+profileFields+'</div>',true)+'</div>';
+}
 function extraEditor(d){
-  const x=cleanExtras(d.extras);
+  const x=cleanExtras(d.extras),spec=eventDetailSpec(d.event);
   return '<div class="studio-modules"><h3>Perlengkapan undangan</h3><p class="hint">Pilih bagian yang diperlukan. Bagian kosong tidak tampil untuk tamu.</p>'+
-  module('Profil mempelai / penyelenggara','Foto pribadi, nama orang tua, perkenalan','<div class="form-grid">'+extraField('portrait1','Foto profil pertama',x.portrait1,{type:'url',max:800})+extraField('portrait2','Foto profil kedua',x.portrait2,{type:'url',max:800})+extraField('parent1','Nama orang tua / keluarga pertama',x.parent1,{max:180})+extraField('parent2','Nama orang tua / keluarga kedua',x.parent2,{max:180})+extraField('bio1','Perkenalan pertama',x.bio1,{area:true})+extraField('bio2','Perkenalan kedua',x.bio2,{area:true})+'</div>',[x.portrait1,x.portrait2,x.parent1,x.parent2,x.bio1,x.bio2].some(Boolean))+
-  module('Jadwal & hitung mundur','Zona waktu, akad, resepsi dan acara tambahan','<div class="form-grid">'+extraField('startTime','Jam mulai acara utama',x.startTime,{type:'time',max:5})+'<label class="field">Zona waktu<select name="x_timezone">'+['WIB','WITA','WIT'].map(z=>'<option '+(z===x.timezone?'selected':'')+'>'+z+'</option>').join('')+'</select></label></div>'+moduleList('events',x.events),x.events.length>0||!!x.startTime)+
+  module('Jadwal & hitung mundur',spec.schedule,'<div class="form-grid">'+extraField('startTime','Jam mulai acara utama',x.startTime,{type:'time',max:5})+'<label class="field">Zona waktu<select name="x_timezone">'+['WIB','WITA','WIT'].map(z=>'<option '+(z===x.timezone?'selected':'')+'>'+z+'</option>').join('')+'</select></label></div>'+moduleList('events',x.events,d.event),true)+
   module('Galeri foto','Album dengan foto dari tautan publik',moduleList('gallery',x.gallery),x.gallery.length>0)+
-  module('Kisah cinta / perjalanan','Timeline momen berkesan',moduleList('story',x.story),x.story.length>0)+
+  module(spec.story,'Timeline momen berkesan',moduleList('story',x.story),x.story.length>0)+
   module('Amplop digital','Rekening atau e-wallet, tanpa pemrosesan pembayaran','<label class="studio-check"><input type="checkbox" name="x_giftEnabled" '+(x.giftEnabled?'checked':'')+'> Tampilkan informasi amplop digital kepada tamu</label><p class="hint">Nomor rekening yang ditampilkan menjadi informasi publik. Pastikan pemiliknya mengizinkan.</p>'+moduleList('gifts',x.gifts),x.giftEnabled||x.gifts.length>0)+
   module('RSVP & ucapan','Konfirmasi kehadiran dan pesan untuk penyelenggara','<label class="studio-check"><input type="checkbox" name="x_rsvpEnabled" '+(x.rsvpEnabled?'checked':'')+'> Aktifkan form RSVP &amp; ucapan</label><p class="hint">Terbitkan undangan online untuk menerima respons di dashboard. Tautan biasa menggunakan WhatsApp apabila nomor tersedia.</p>')+'</div>';
 }
@@ -84,7 +88,7 @@ function wireExtraEditor(form){
     if(add){
       const type=add.dataset.addRow,list=form.querySelector('[data-module-list="'+type+'"]');
       if(list.children.length>=EXTRA_LIMITS[type]){toast('Batas item tercapai.');return;}
-      list.insertAdjacentHTML('beforeend',rowHtml(type));list.lastElementChild.querySelector('input,textarea')?.focus();
+      list.insertAdjacentHTML('beforeend',rowHtml(type,{},data.event));list.lastElementChild.querySelector('input,textarea')?.focus();
     }
     if(remove){remove.closest('[data-module-row]').remove();add?.focus();}
     if(add||remove){formData(form);updatePreview();}
@@ -118,11 +122,13 @@ function guestModules(d){
   const x=cleanExtras(d.extras);
   let out='';
   if([x.portrait1,x.portrait2,x.parent1,x.parent2,x.bio1,x.bio2].some(Boolean)){
-    out+='<section class="invite-module">'+moduleHeading(d.event==='Pernikahan'?'Mempelai':'Penyelenggara')+'<div class="profile-grid">'+[1,2].filter(i=>d['name'+i]||x['portrait'+i]||x['parent'+i]||x['bio'+i]).map(i=>'<div class="profile-card">'+(x['portrait'+i]?'<img src="'+esc(x['portrait'+i])+'" alt="Foto '+esc(d['name'+i]||'profil')+'" loading="lazy" referrerpolicy="no-referrer">':'')+'<h4>'+esc(d['name'+i])+'</h4>'+(x['parent'+i]?'<p class="profile-parent">'+esc(x['parent'+i])+'</p>':'')+(x['bio'+i]?'<p>'+esc(x['bio'+i])+'</p>':'')+'</div>').join('')+'</div></section>';
+    const spec=eventDetailSpec(d.event),second=hasSecondProfile(d);
+    const profileCard=i=>'<div class="profile-card">'+(x['portrait'+i]?'<img src="'+esc(x['portrait'+i])+'" alt="Foto '+esc(d['name'+i]||'profil')+'" loading="lazy" referrerpolicy="no-referrer">':'')+(d['name'+i]?'<h4>'+esc(d['name'+i])+'</h4>':'')+(x['parent'+i]?'<p class="profile-parent">'+esc(x['parent'+i])+'</p>':'')+(!second&&i===1&&x.parent2?'<p class="profile-parent">'+esc(x.parent2)+'</p>':'')+(x['bio'+i]?'<p>'+esc(x['bio'+i])+'</p>':'')+'</div>';
+    out+='<section class="invite-module">'+moduleHeading(spec.guestProfile)+'<div class="profile-grid">'+[1,...(second?[2]:[])].filter(i=>d['name'+i]||x['portrait'+i]||x['parent'+i]||x['bio'+i]||(!second&&i===1&&x.parent2)).map(profileCard).join('')+'</div></section>';
   }
   if(x.events.some(e=>e.title&&e.date&&e.venue))out+='<section class="invite-module">'+moduleHeading('Rangkaian acara')+'<div class="schedule-list">'+x.events.filter(e=>e.title&&e.date&&e.venue).map(e=>'<article class="schedule-card"><h4>'+esc(e.title)+'</h4><p>'+esc(dateText(e.date))+'</p>'+(e.time?'<p>'+esc(e.time+' '+x.timezone)+'</p>':'')+'<p><strong>'+esc(e.venue)+'</strong><br>'+esc(e.address)+'</p>'+(e.map?'<a class="guest-button" href="'+esc(e.map)+'" target="_blank" rel="noopener noreferrer">Lihat lokasi ↗</a>':'')+'</article>').join('')+'</div></section>';
   if(x.gallery.some(g=>g.url))out+='<section class="invite-module">'+moduleHeading('Galeri momen')+'<div class="photo-grid">'+x.gallery.filter(g=>g.url).map((g,i)=>'<figure><a href="'+esc(g.url)+'" target="_blank" rel="noopener noreferrer"><img src="'+esc(g.url)+'" alt="'+esc(g.caption||('Foto '+(i+1)))+'" loading="lazy" referrerpolicy="no-referrer"></a>'+(g.caption?'<figcaption>'+esc(g.caption)+'</figcaption>':'')+'</figure>').join('')+'</div></section>';
-  if(x.story.some(s=>s.title&&s.text))out+='<section class="invite-module">'+moduleHeading(d.event==='Pernikahan'?'Kisah kami':'Perjalanan kami')+'<ol class="story-timeline">'+x.story.filter(s=>s.title&&s.text).map(s=>'<li><small>'+esc(s.date)+'</small><h4>'+esc(s.title)+'</h4><p>'+esc(s.text)+'</p></li>').join('')+'</ol></section>';
+  if(x.story.some(s=>s.title&&s.text))out+='<section class="invite-module">'+moduleHeading(eventDetailSpec(d.event).guestStory)+'<ol class="story-timeline">'+x.story.filter(s=>s.title&&s.text).map(s=>'<li><small>'+esc(s.date)+'</small><h4>'+esc(s.title)+'</h4><p>'+esc(s.text)+'</p></li>').join('')+'</ol></section>';
   if(x.giftEnabled&&x.gifts.some(g=>g.number&&g.holder&&g.bank))out+='<section class="invite-module">'+moduleHeading('Amplop digital')+'<p>Doa dan kehadiran Anda adalah hadiah yang sangat berarti.</p><div class="gift-list">'+x.gifts.filter(g=>g.number&&g.holder&&g.bank).map(g=>'<article class="gift-card"><small>'+esc(g.bank)+'</small><strong>'+esc(g.number)+'</strong><p>a.n. '+esc(g.holder)+'</p><button class="guest-button" type="button" data-copy-gift="'+esc(g.number)+'">Salin nomor</button></article>').join('')+'</div></section>';
   return out;
 }
