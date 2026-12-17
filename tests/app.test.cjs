@@ -256,7 +256,7 @@ test('each navbar route opens only its own page and marks the active link',()=>{
     assert.equal(run("activeView"),names[i]);
     assert.equal(run("pageForHash(location.hash)"),names[i]);
     names.forEach((name,j)=>{
-      assert.equal(elements.get(name).hidden,j!==i);
+      assert.equal(elements.get("page-"+name).hidden,j!==i);
       assert.equal(nav[j].attrs['aria-current'],j===i?'page':undefined);
     });
   }
@@ -278,17 +278,41 @@ test('each navbar route opens only its own page and marks the active link',()=>{
 test('route markup keeps the six views separate and every mobile navbar destination linkable',()=>{
   const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
   const main=html.slice(html.indexOf('<main'),html.indexOf('</main>'));
-  assert(main.includes('id="home" data-page>'));
-  for(const id of ['acara','tema','fitur','dashboard','builder'])assert(main.includes('id="'+id+'" data-page hidden>'));
+  assert(main.includes('id="page-home" data-page>'));
+  for(const id of ['acara','tema','fitur','dashboard','builder'])assert(main.includes('id="page-'+id+'" data-page hidden>'));
   const bottom=html.slice(html.indexOf('class="bottom-navbar"'),html.indexOf('</nav>',html.indexOf('class="bottom-navbar"')));
   for(const route of ['beranda','acara','tema','fitur','undangan'])assert(bottom.includes('href="#'+route+'"'));
 });
 test('glass stylesheet and responsive navigation are wired with release-versioned assets',()=>{
   const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
   const css=fs.readFileSync(path.join(__dirname,'../assets/studio-glass.css'),'utf8');
-  assert(html.includes('assets/studio-glass.css?v=studio-pages-4'));
-  assert(html.includes('assets/app.js?v=studio-pages-4'));
+  assert(html.includes('assets/studio-glass.css?v=studio-icons-5'));
+  assert(html.includes('assets/app.js?v=studio-icons-5'));
   assert(html.includes('class="navigation"')&&html.includes('class="bottom-navbar"'));
   assert(css.includes('backdrop-filter:blur')&&css.includes('prefers-reduced-motion'));
   assert(css.includes('--accent:#7445b4'));
+});
+
+
+test('all ten categories use distinct decorative vector icons, with accessible button labels',()=>{
+  const {run}=app();
+  const events=JSON.parse(run("JSON.stringify(EVENTS)"));
+  assert.equal(events.length,10);
+  assert.equal(new Set(events.map(e=>e[0])).size,10);
+  const html=run("eventCards('Pernikahan')");
+  assert.equal((html.match(/<svg /g)||[]).length,10);
+  assert.equal((html.match(/aria-pressed="true"/g)||[]).length,1);
+  for(const [key,name] of events){
+    assert(html.includes('data-icon="'+key+'"'));
+    assert(html.includes('data-event="'+name+'"'));
+    assert(html.includes('<strong>'+name+'</strong>'));
+    assert(run("eventIcon("+JSON.stringify(key)+")").includes('focusable="false" aria-hidden="true"'));
+  }
+  assert(!html.includes('undefined'));
+});
+test('route fragments never target actual page elements and cause native anchor scrolling',()=>{
+  const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
+  for(const slug of ['home','beranda','acara','tema','fitur','undangan','buat']){
+    assert(!html.includes('id="'+slug+'"'),slug);
+  }
 });
