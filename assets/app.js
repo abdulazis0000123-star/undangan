@@ -59,12 +59,31 @@ function recommendedTheme(event){return themesForEvent(event)[0]?.[0]||THEMES[0]
 function editorThemes(event,selected,showAll=false){const matches=themesForEvent(event);if(showAll)return [...matches,...THEMES.filter(t=>t[5].event!==event)];const current=THEMES.find(t=>t[0]===selected);return current&&!matches.includes(current)?[current,...matches]:matches;}
 const FIREBASE_CONFIG = {apiKey:"AIzaSyBkl-6IyFPto7ZEgVAF0rCHZ_h03KWdSsA",authDomain:"undangan-f6eea.firebaseapp.com",projectId:"undangan-f6eea",appId:"1:53377017532:web:417e81f4b290c4c17592b9"};
 const STORAGE_KEY = 'janjikita_invites';
+// Labels adapt to the event while retaining the existing share/database field schema.
+// For a single host, parent1/parent2 are two contextual profile lines (not necessarily parents).
+const EVENT_DETAIL_SPECS={
+  'Pernikahan':{name:'Nama mempelai pertama',example:'Alya Putri',second:'Nama mempelai kedua',secondExample:'Rizky Pratama',title:'Undangan Pernikahan Alya & Rizky',venue:'Gedung / lokasi akad atau resepsi',profile:'Profil mempelai',guestProfile:'Mempelai',portrait:'Foto mempelai pertama',meta1:'Nama orang tua mempelai pertama',meta2:'Nama orang tua mempelai kedua',bio:'Perkenalan mempelai pertama',story:'Kisah cinta',guestStory:'Kisah kami',schedule:'Akad, resepsi, atau acara tambahan',scheduleExample:'Akad nikah, resepsi',message:'Dengan penuh kebahagiaan, kami mengundang Anda untuk merayakan pernikahan kami.'},
+  'Ulang Tahun':{name:'Nama yang berulang tahun',example:'Keira',title:'Ulang Tahun Keira ke-7',venue:'Lokasi pesta ulang tahun',profile:'Profil yang berulang tahun',guestProfile:'Yang berulang tahun',portrait:'Foto yang berulang tahun',meta1:'Usia yang dirayakan',meta2:'Nama orang tua / tuan rumah',bio:'Cerita singkat tentang yang berulang tahun',story:'Momen ulang tahun',guestStory:'Momen berkesan',schedule:'Acara utama, tiup lilin, permainan',scheduleExample:'Tiup lilin, permainan, makan bersama',message:'Yuk, rayakan hari ulang tahun yang istimewa ini bersama kami!'},
+  'Aqiqah':{name:'Nama anak',example:'Aisha Zahra',title:'Tasyakuran Aqiqah Aisha Zahra',venue:'Rumah / tempat tasyakuran',profile:'Profil anak & keluarga',guestProfile:'Anak & keluarga',portrait:'Foto anak (dengan izin keluarga)',meta1:'Nama ayah',meta2:'Nama ibu',bio:'Doa atau cerita kelahiran',story:'Perjalanan kelahiran',guestStory:'Perjalanan kelahiran',schedule:'Tasyakuran, doa bersama, jamuan',scheduleExample:'Doa bersama, tasyakuran, jamuan',message:'Dengan penuh rasa syukur, kami mengundang Anda untuk menghadiri tasyakuran aqiqah anak kami.'},
+  'Khitanan':{name:'Nama anak yang dikhitan',example:'Fathan Malik',title:'Walimatul Khitan Fathan Malik',venue:'Rumah / lokasi walimatul khitan',profile:'Profil anak & keluarga',guestProfile:'Anak & keluarga',portrait:'Foto anak (dengan izin keluarga)',meta1:'Nama ayah',meta2:'Nama ibu',bio:'Doa atau pesan keluarga',story:'Momen keluarga',guestStory:'Momen keluarga',schedule:'Walimatul khitan, doa bersama, jamuan',scheduleExample:'Doa bersama, ramah tamah',message:'Kami mengundang Anda untuk hadir dalam walimatul khitan anak kami dan memohon doa restu.'},
+  'Wisuda':{name:'Nama wisudawan/wisudawati',example:'Nadia Putri',title:'Wisuda Nadia Putri',venue:'Kampus / gedung wisuda',profile:'Profil wisudawan/wisudawati',guestProfile:'Wisudawan/wisudawati',portrait:'Foto wisuda',meta1:'Sekolah / universitas',meta2:'Program studi / gelar / angkatan',bio:'Pencapaian atau ucapan terima kasih',story:'Perjalanan pendidikan',guestStory:'Perjalanan pendidikan',schedule:'Prosesi wisuda, foto bersama, perayaan',scheduleExample:'Prosesi wisuda, foto bersama',message:'Mari berbagi kebahagiaan dalam perayaan pencapaian pendidikan ini.'},
+  'Syukuran':{name:'Nama keluarga / tuan rumah',example:'Keluarga Pratama',title:'Syukuran Rumah Baru',venue:'Rumah / tempat syukuran',profile:'Profil tuan rumah',guestProfile:'Tuan rumah',portrait:'Foto keluarga / rumah',meta1:'Nama anggota keluarga / penyelenggara',meta2:'Alasan syukuran',bio:'Ungkapan rasa syukur',story:'Cerita syukuran',guestStory:'Cerita syukuran',schedule:'Doa bersama, ramah tamah, makan bersama',scheduleExample:'Doa bersama, ramah tamah',message:'Dengan rasa syukur, kami mengundang Anda untuk hadir dan berbagi kebahagiaan bersama.'},
+  'Perayaan':{name:'Nama penyelenggara / komunitas',example:'Sahabat Aruna',title:'Reuni Sahabat 2015',venue:'Lokasi perayaan',profile:'Profil penyelenggara',guestProfile:'Penyelenggara',portrait:'Foto komunitas / acara',meta1:'Tema perayaan',meta2:'Komunitas / organisasi',bio:'Tujuan dan informasi perayaan',story:'Momen perayaan',guestStory:'Momen perayaan',schedule:'Pembukaan, hiburan, acara utama',scheduleExample:'Pembukaan, hiburan, penutupan',message:'Mari berkumpul dan berbagi momen istimewa dalam perayaan ini.'},
+  'Peresmian':{name:'Nama usaha / instansi yang diresmikan',example:'Aruna Studio',title:'Grand Opening Aruna Studio',venue:'Alamat usaha / lokasi peresmian',profile:'Profil usaha / instansi',guestProfile:'Tentang usaha / instansi',portrait:'Foto atau logo usaha',meta1:'Nama pemilik / penanggung jawab',meta2:'Bidang usaha / instansi',bio:'Deskripsi usaha atau sambutan',story:'Perjalanan usaha',guestStory:'Perjalanan usaha',schedule:'Sambutan, potong pita, kunjungan',scheduleExample:'Sambutan, potong pita',message:'Kami mengundang Anda untuk turut menyaksikan dan merayakan peresmian usaha kami.'},
+  'Pengajian':{name:'Nama majelis / penyelenggara',example:'Majelis Al-Hikmah',title:'Pengajian & Doa Bersama',venue:'Masjid / tempat pengajian',profile:'Informasi kajian',guestProfile:'Informasi kajian',portrait:'Foto masjid / penyelenggara',meta1:'Nama penceramah / ustaz',meta2:'Tema kajian',bio:'Informasi kajian atau pesan penyelenggara',story:'Momen kegiatan',guestStory:'Momen kegiatan',schedule:'Pembukaan, kajian, doa bersama',scheduleExample:'Pembacaan Al-Qur’an, kajian, doa',message:'Dengan hormat, kami mengundang Anda untuk menghadiri pengajian dan doa bersama.'},
+  'Acara Custom':{name:'Nama penyelenggara / peserta utama',example:'Aruna Collective',title:'Workshop Kreatif',venue:'Lokasi kegiatan',profile:'Profil acara / penyelenggara',guestProfile:'Tentang acara',portrait:'Foto atau logo acara',meta1:'Nama penyelenggara / narahubung',meta2:'Tema / tujuan acara',bio:'Deskripsi kegiatan',story:'Momen kegiatan',guestStory:'Momen kegiatan',schedule:'Agenda sesuai kebutuhan acara',scheduleExample:'Pembukaan, sesi utama, penutupan',message:'Kami mengundang Anda untuk bergabung dalam kegiatan istimewa ini.'}
+};
+function eventDetailSpec(event){return Object.hasOwn(EVENT_DETAIL_SPECS,event)?EVENT_DETAIL_SPECS[event]:EVENT_DETAIL_SPECS['Acara Custom'];}
+function hasSecondProfile(d){const x=d.extras||{};return d.event==='Pernikahan'||!!(d.name2||x.portrait2||x.bio2);}
+const DEFAULT_MESSAGE='Dengan penuh kebahagiaan, kami mengundang Bapak/Ibu/Saudara/i untuk hadir di acara kami.';
+function previewName(event){return ({'Pernikahan':'Nama mempelai','Ulang Tahun':'Nama yang berulang tahun','Aqiqah':'Nama anak','Khitanan':'Nama anak','Wisuda':'Nama wisudawan','Syukuran':'Nama keluarga','Perayaan':'Nama penyelenggara','Peresmian':'Nama usaha','Pengajian':'Nama majelis','Acara Custom':'Nama acara'})[event]||'Nama acara';}
+
 const FIELDS = {eventTitle:120,name1:100,name2:100,date:10,time:100,venue:180,address:500,message:1000,phone:30,map:1000,photo:1000,music:1000};
 const $ = id => document.getElementById(id);
 const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[ch]);
 const textValue = (v, n) => typeof v === 'string' ? v.slice(0,n) : '';
 const themeFor = name => THEMES.find(t => t[0] === name) || THEMES[0];
-const fresh = () => ({event:'Pernikahan',theme:'floral',eventTitle:'',name1:'',name2:'',date:'',time:'',venue:'',address:'',message:'Dengan penuh kebahagiaan, kami mengundang Bapak/Ibu/Saudara/i untuk hadir di acara kami.',phone:'',map:'',photo:'',music:'',extras:freshExtras(),guests:[],publishedId:'',publishedActive:false});
+const fresh = () => ({event:'Pernikahan',theme:'floral',eventTitle:'',name1:'',name2:'',date:'',time:'',venue:'',address:'',message:DEFAULT_MESSAGE,phone:'',map:'',photo:'',music:'',extras:freshExtras(),guests:[],publishedId:'',publishedActive:false});
 let data = fresh(), editing = null, stage = 1, fbAuth = null, fbDb = null, currentUser = null, authMode = 'login', authBusy = false, saving = false, dashboardVersion = 0, toastTimer;
 let activeView = 'home', previewMode = 'cover', selectedCategory = 'Semua', modalTheme = null, showAllThemes = false;
 
@@ -168,7 +187,7 @@ function initials(d) {
   return a || 'JK';
 }
 function coverNames(d,placeholder=false,heading='div') {
-  const first=d.name1 || (placeholder?(d.event==='Pernikahan'?'Nama pertama':'Nama acara'):d.eventTitle||d.event);
+  const first=d.name1 || (placeholder?previewName(d.event):d.eventTitle||d.event);
   const second=d.name2 || (placeholder&&!d.name1&&d.event==='Pernikahan'?'Nama kedua':'');
   return '<'+heading+' class="cover-names"><span>'+esc(first)+'</span>'+(second?'<span class="cover-amp">&amp;</span><span>'+esc(second)+'</span>':'')+'</'+heading+'>';
 }
@@ -235,6 +254,7 @@ function renderHome() {
 function startNew(overrides={},step=1,mode='push') {
   data = {...fresh(),...overrides};
   if(!overrides.theme)data.theme=recommendedTheme(data.event);
+  if(!Object.hasOwn(overrides,'message'))data.message=eventDetailSpec(data.event).message;
   showAllThemes=false;
   editing = null;
   openBuilder(step,mode);
@@ -269,24 +289,45 @@ function formData(form) {
   for(const [key,value] of new FormData(form)) if(Object.hasOwn(FIELDS,key)) data[key]=textValue(value,FIELDS[key]);
   if(form.querySelector('.studio-modules'))data.extras=readExtras(form);
 }
+function detailFormHtml(){
+  const spec=eventDetailSpec(data.event),second=hasSecondProfile(data);
+  return '<form id="editorForm" novalidate><h2>Detail '+esc(data.event)+'</h2><p>Isi informasi sesuai acaramu. Pratinjau diperbarui langsung.</p><div class="detail-form-group"><h3>Identitas acara</h3><div class="form-grid">'+
+      field('eventTitle','Judul undangan (opsional)',{wide:true,placeholder:spec.title})+
+      field('name1',spec.name,{required:true,wide:!second,placeholder:spec.example})+
+      (second?field('name2',(spec.second||'Nama tambahan')+' (opsional)',{placeholder:spec.secondExample||'Nama lengkap'}):'')+
+      '</div></div>'+eventProfileEditor(data)+'<div class="detail-form-group"><h3>Waktu &amp; lokasi</h3><div class="form-grid">'+
+      field('date','Tanggal acara',{type:'date',required:true})+field('time','Keterangan waktu (opsional)',{placeholder:'09.00 WIB – selesai',help:'Teks waktu untuk ditampilkan pada undangan.'})+
+      field('venue','Nama tempat',{required:true,wide:true,placeholder:spec.venue})+
+      field('address','Alamat acara (opsional)',{wide:true,textarea:true,placeholder:'Alamat lengkap'})+
+      field('map','Tautan lokasi (opsional)',{wide:true,type:'url',placeholder:'https://maps.google.com/…'})+
+      '</div></div><div class="detail-form-group"><h3>Pesan &amp; media</h3><div class="form-grid">'+
+      field('message','Kalimat undangan',{wide:true,textarea:true,placeholder:spec.message})+
+      field('phone','Nomor WhatsApp RSVP (opsional)',{wide:true,type:'tel',placeholder:'0812… atau 62812…',help:'Tamu dapat menghubungimu melalui WhatsApp.'})+
+      field('photo','URL foto acara (opsional)',{wide:true,type:'url',placeholder:'https://…',help:'Gunakan tautan foto publik yang dapat dibuka tamu.'})+
+      field('music','URL musik (opsional)',{wide:true,type:'url',placeholder:'https://…',help:'Gunakan tautan langsung ke file audio yang kamu punya izin untuk bagikan.'})+
+      '</div></div>'+extraEditor(data)+'<p id="formFeedback" class="feedback" role="status"></p>'+stageActions(2,'Lanjut bagikan')+'</form>';
+}
+function switchEvent(next){
+  if(next===data.event)return true;
+  const x=data.extras||freshExtras(),old=eventDetailSpec(data.event);
+  const customMessage=data.message&&data.message!==DEFAULT_MESSAGE&&data.message!==old.message;
+  const hasIdentity=[data.eventTitle,data.name1,data.name2,x.parent1,x.parent2,x.bio1,x.bio2,x.portrait1,x.portrait2].some(Boolean);
+  if(hasIdentity&&!confirm('Mengganti jenis acara akan mengosongkan judul, nama, dan profil acara sebelumnya. Jadwal, lokasi, pesan khusus dan perlengkapan lainnya tetap tersimpan. Lanjutkan?'))return false;
+  if(hasIdentity){data.eventTitle='';data.name1='';data.name2='';for(const key of ['parent1','parent2','bio1','bio2','portrait1','portrait2'])x[key]='';data.extras=x;}
+  data.event=next;data.theme=recommendedTheme(next);showAllThemes=false;
+  if(!customMessage)data.message=eventDetailSpec(next).message;
+  return true;
+}
 function renderStage(n) {
   stage = n;
   $('stepTrack').innerHTML = ['Acara','Desain','Detail','Bagikan'].map((label,i) => '<span class="step-chip '+(i+1===n?'active':i+1<n?'complete':'')+'" '+(i+1===n?'aria-current="step"':'')+'><b>'+(i+1<n?'✓':i+1)+'</b>'+label+'</span>').join('');
   const section = $('stage');
   if(n===1) {
-    section.innerHTML = '<form id="editorForm"><h2>Pilih jenis acara</h2><p>Mulai dengan acara yang ingin kamu rayakan.</p><div class="event-grid editor-events">'+eventCards(data.event)+'</div><div style="margin-top:18px">'+field('eventTitle','Judul acara (opsional)',{placeholder:'Contoh: Pernikahan Alya & Rizky'})+'</div>'+stageActions(0,'Pilih desain')+'</form>';
+    section.innerHTML = '<form id="editorForm"><h2>Pilih jenis acara</h2><p>Mulai dengan acara yang ingin kamu rayakan.</p><div class="event-grid editor-events">'+eventCards(data.event)+'</div><div style="margin-top:18px">'+field('eventTitle','Judul acara (opsional)',{placeholder:'Contoh: '+eventDetailSpec(data.event).title})+'</div>'+stageActions(0,'Pilih desain')+'</form>';
   } else if(n===2) {
     section.innerHTML = '<form id="editorForm"><h2>Pilih desain undangan</h2><p>Desain yang cocok untuk '+esc(data.event)+'. Kamu tetap bisa memilih desain lainnya.</p><div class="editor-theme-toolbar"><strong>'+ (showAllThemes?THEMES.length:themesForEvent(data.event).length)+' desain '+(showAllThemes?'semua acara':'rekomendasi')+'</strong><button type="button" id="toggleAllThemes" class="button outline" aria-pressed="'+showAllThemes+'">'+(showAllThemes?'Lihat rekomendasi':'Lihat semua desain')+'</button></div><div class="editor-themes">'+editorThemes(data.event,data.theme,showAllThemes).map(t=>'<button type="button" class="pick-card'+(data.theme===t[0]?' selected':'')+'" data-theme="'+t[0]+'" aria-pressed="'+(data.theme===t[0])+'">'+themeArt(t,data)+'<strong>'+esc(t[1])+'</strong></button>').join('')+'</div>'+stageActions(1,'Isi detail')+'</form>';
   } else if(n===3) {
-    section.innerHTML='<form id="editorForm" novalidate><h2>Lengkapi detail acara</h2><p>Pratinjau diperbarui saat kamu mengisi informasi di bawah ini.</p><div class="form-grid">'+
-      field('name1',data.event==='Pernikahan'?'Nama mempelai pertama':'Nama penyelenggara',{required:true,placeholder:'Nama lengkap'})+
-      field('name2',data.event==='Pernikahan'?'Nama mempelai kedua (opsional)':'Nama kedua (opsional)',{placeholder:'Nama lengkap'})+
-      field('date','Tanggal acara',{type:'date',required:true})+field('time','Waktu acara (opsional)',{placeholder:'09.00 WIB – selesai'})+
-      field('venue','Nama tempat',{required:true,wide:true,placeholder:'Nama gedung atau tempat acara'})+field('address','Alamat acara (opsional)',{wide:true,textarea:true,placeholder:'Alamat lengkap'})+
-      field('message','Kalimat undangan',{wide:true,textarea:true})+field('phone','Nomor WhatsApp RSVP (opsional)',{type:'tel',placeholder:'0812… atau 62812…',help:'Tamu dapat menghubungimu melalui WhatsApp.'})+
-      field('map','Tautan lokasi (opsional)',{type:'url',placeholder:'https://maps.google.com/…'})+field('photo','URL foto (opsional)',{wide:true,type:'url',placeholder:'https://…',help:'Gunakan tautan foto publik yang dapat dibuka tamu.'})+
-      field('music','URL musik (opsional)',{wide:true,type:'url',placeholder:'https://…',help:'Gunakan tautan langsung ke file audio yang kamu punya izin untuk bagikan.'})+
-      '</div>'+extraEditor(data)+'<p id="formFeedback" class="feedback" role="status"></p>'+stageActions(2,'Lanjut bagikan')+'</form>';
+    section.innerHTML=detailFormHtml();
   } else {
     section.innerHTML='<h2>Undangan siap dibagikan</h2><p>Periksa detailnya, simpan undangan, lalu kirim tautan ke tamu.</p><div class="save-summary"><h3>'+esc(titleFor(data))+'</h3><p>'+esc(data.event)+' · '+esc(dateText(data.date))+'</p></div>'+
       '<button type="button" class="button primary full" id="saveBtn">'+(editing?'Simpan perubahan':currentUser&&fbDb?'Simpan ke akun':'Simpan di perangkat')+'</button>'+
@@ -306,7 +347,8 @@ function renderStage(n) {
     });
     $('toggleAllThemes')?.addEventListener('click',()=>{showAllThemes=!showAllThemes;renderStage(2);$('toggleAllThemes')?.focus();});
     for (const button of section.querySelectorAll('[data-event]')) button.addEventListener('click',()=>{
-      if(data.event!==button.dataset.event){data.event=button.dataset.event;data.theme=recommendedTheme(data.event);showAllThemes=false;}
+      if(!switchEvent(button.dataset.event))return;
+      const title=form.elements.eventTitle;if(title){title.value=data.eventTitle;title.placeholder='Contoh: '+eventDetailSpec(data.event).title;}
       section.querySelectorAll('[data-event]').forEach(b=>{const on=b===button;b.classList.toggle('selected',on);b.setAttribute('aria-pressed',String(on));});
       updatePreview();
     });
@@ -331,7 +373,7 @@ function renderStage(n) {
 function validateEditor(form) {
   $('formFeedback').textContent='';
   for(const key of ['name1','venue']) {
-    if(!data[key].trim()){form.elements[key].focus();$('formFeedback').textContent='Lengkapi nama dan tempat acara.';return false;}
+    if(!data[key].trim()){form.elements[key].focus();$('formFeedback').textContent=key==='name1'?'Lengkapi '+eventDetailSpec(data.event).name.toLowerCase()+'.':'Lengkapi nama tempat acara.';return false;}
   }
   if(!validDate(data.date)){form.elements.date.focus();$('formFeedback').textContent='Masukkan tanggal acara yang valid.';return false;}
   for(const key of ['map','photo','music']) {
@@ -343,7 +385,7 @@ function validateEditor(form) {
   return true;
 }
 function namesHtml(d,placeholder=false,heading='h2') {
-  const name1 = d.name1 || (placeholder?'Nama pertama':d.eventTitle||d.event);
+  const name1 = d.name1 || (placeholder?previewName(d.event):d.eventTitle||d.event);
   return '<'+heading+'>'+esc(name1)+'</'+heading+'>'+
     (d.name2?'<span class="amp">&amp;</span><'+heading+'>'+esc(d.name2)+'</'+heading+'>':placeholder&&!d.name1&&d.event==='Pernikahan'?'<span class="amp">&amp;</span><'+heading+'>Nama kedua</'+heading+'>':'');
 }
