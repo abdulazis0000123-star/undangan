@@ -21,6 +21,12 @@ Navbar membuka tampilan terpisah (bukan menggulir beranda). Sepuluh kategori mem
 
 Tombol kembali/maju browser dan refresh mempertahankan halaman yang dipilih. Perubahan editor yang belum disimpan tidak dipulihkan setelah refresh. Tautan tamu lama (`?undangan=` dan `?invite=`) menggunakan tampilan tersendiri.
 
+## Detail adaptif untuk 10 acara
+
+Langkah Detail menampilkan identitas, profil, contoh agenda, lokasi, dan kalimat undangan yang sesuai kategori. Contohnya usia ulang tahun, nama orang tua pada aqiqah/khitanan, institusi dan gelar wisuda, informasi usaha pada peresmian, serta tema/penceramah pengajian. Profil khusus opsional tampil tepat setelah identitas. Perlengkapan umum tetap tersedia untuk semua kategori. Nama kedua tidak diwajibkan; data profil kedua pada undangan lama tetap dapat diedit.
+
+Skema snapshot dan Firestore tidak berubah: kolom profil lama dipakai kembali sebagai dua baris informasi kontekstual pada acara satu nama. Isi undangan lama tidak dimigrasi atau dihapus. Untuk mencegah salah makna, perubahan kategori pada draf yang memiliki identitas meminta konfirmasi sebelum mengosongkan judul, nama dan profil; jadwal, lokasi, pesan khusus serta modul lain tetap dipertahankan.
+
 ## Perlengkapan undangan
 
 - Profil penyelenggara atau mempelai: foto, nama orang tua, perkenalan.
