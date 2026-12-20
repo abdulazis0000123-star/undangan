@@ -55,6 +55,20 @@ Uji Rules Playground atau emulator dengan kondisi tersebut; unit test aplikasi m
 
 - Jangan gunakan informasi sensitif pada isi publik. Nama penerima di URL dapat terlihat oleh siapa saja yang memperoleh tautannya. Daftar tamu lengkap tidak masuk URL/dokumen publik.
 - Aktifkan amplop digital hanya dengan izin pemilik rekening. Aplikasi hanya menampilkan informasi dan tidak memproses transaksi.
-- Foto dan musik memakai URL HTTP(S) publik yang diizinkan. Untuk produksi utamakan HTTPS dan sumber yang dikendalikan pemilik. Belum ada upload berkas.
+- Foto dapat dipilih langsung dari perangkat bila Cloud Storage telah dikonfigurasi (lihat bagian 5). URL HTTP(S) lama tetap didukung; musik masih memakai URL publik.
 - Form RSVP terbuka bagi pemegang link. Nama dan guest ID tidak mengautentikasi identitas tamu; duplikasi/spam mungkin terjadi. Periksa respons, gunakan penghapusan respons, dan terapkan App Check serta pembatasan laju melalui backend bila diperlukan sebelum penggunaan skala besar.
 - Dashboard menampilkan maksimal 500 respons terbaru. Perhatikan kuota Firebase dan biaya penyimpanan/baca/tulis.
+
+## 5. Upload foto dari galeri (opsional, konfigurasi sebelum rilis)
+
+Upload langsung menggunakan Firebase Storage SDK dan akun Firebase Authentication yang sudah ada. Tautan unduhan HTTPS disimpan pada field lama, tanpa menyimpan data gambar di Firestore atau URL snapshot. Tidak ada perubahan Firestore Rules.
+
+1. Periksa Firebase Console > Storage. Cloud Storage saat ini mensyaratkan paket Blaze (pay-as-you-go). Jangan aktifkan billing tanpa izin pemilik; baca https://firebase.google.com/docs/storage/web/start dan https://firebase.google.com/pricing.
+2. Cocokkan nama bucket yang benar dengan `MEDIA_STORAGE_BUCKET` di `assets/media.js`. Kode menggunakan calon nama default baru `undangan-f6eea.firebasestorage.app`; ini belum diverifikasi pada console. Bucket lama mungkin berakhiran `.appspot.com`.
+3. Cadangkan aturan Storage. Terapkan `storage.rules` di project uji; bila bucket dipakai aplikasi lain, gabungkan aturan secara hati-hati agar akses lain tidak berubah. Jangan menerapkan aturan ini pada produksi tanpa pengujian dan persetujuan.
+4. Uji dari Android/iOS: masuk, pilih foto utama, foto profil, dan 8 item album; uji JPG/PNG/WebP, file rusak, >20 MB, pembatalan, koneksi terputus, penggantian foto, keluar akun dan membuka tautan di browser tamu tanpa login. HEIC belum didukung; konversi ke JPG. Foto diubah ke JPEG (transparansi menjadi putih), sisi maksimum 1600 px dan maksimal 700 KiB.
+5. Uji Rules dengan dua akun: pemilik boleh membuat foto JPEG dalam path UID sendiri sampai 700 KiB; akun lain dan anonim tidak boleh membuat, mengubah, menghapus atau list. Pemilik dapat get/delete; URL unduhan bertoken tetap dapat dibaca tamu pemegang URL. Rules mengecek metadata/ukuran, bukan isi biner; pertimbangkan backend validasi dan App Check untuk penggunaan skala besar.
+6. Foto diunggah ketika dipilih, bukan ketika undangan diterbitkan. Jangan pilih foto sensitif atau foto orang lain tanpa izin. Melepas/mengganti foto atau menghapus undangan tidak otomatis menghapus berkas Storage karena snapshot lama dapat merujuk ke berkas tersebut. Untuk menghapus permanen, operator perlu menghapus objek atau mencabut token setelah memastikan tidak lagi diperlukan. Foto dapat tersisa jika pengguna membatalkan setelah upload selesai atau koneksi terputus. Audit objek tidak terpakai secara berkala.
+7. Kompresi dan batas 8 foto album mengurangi transfer, tetapi tidak membatasi konsumsi total akun atau tarif; aktifkan peringatan anggaran dan pantau penggunaan bila Blaze disetujui. Peringatan anggaran bukan batas biaya. Untuk banyak foto, gunakan tautan publikasi online yang lebih pendek.
+
+Pengujian Storage produksi belum dilakukan. Tidak ada aktivasi billing atau deployment rules otomatis melalui PR GitHub Pages.
