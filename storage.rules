@@ -1,0 +1,18 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /invitation-media/{uid}/{filename} {
+      function owner() { return request.auth != null && request.auth.uid == uid; }
+      allow get: if owner();
+      allow list: if false;
+      // Immutable random names; download token URLs are bearer links for guests.
+      allow create: if owner()
+        && filename.matches('^[a-f0-9]{32}[.]jpg$')
+        && request.resource.contentType == 'image/jpeg'
+        && request.resource.size > 0
+        && request.resource.size <= 700 * 1024;
+      allow update: if false;
+      allow delete: if owner();
+    }
+  }
+}
