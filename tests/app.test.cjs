@@ -19,6 +19,7 @@ function app() {
     document:{getElementById:element},window:{},
     location:{origin:'https://example.com',pathname:'/undangan/'}
   });
+  vm.runInContext(fs.readFileSync(path.join(__dirname,'../assets/media.js'),'utf8'),context);
   vm.runInContext(fs.readFileSync(path.join(__dirname,'../assets/features.js'),'utf8'),context);
   const source = fs.readFileSync(path.join(__dirname,'../assets/app.js'),'utf8');
   // Test browser-independent helpers without starting the actual UI.
@@ -286,8 +287,8 @@ test('route markup keeps the six views separate and every mobile navbar destinat
 test('glass stylesheet and responsive navigation are wired with release-versioned assets',()=>{
   const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
   const css=fs.readFileSync(path.join(__dirname,'../assets/studio-glass.css'),'utf8');
-  assert(html.includes('assets/studio-glass.css?v=studio-adaptive-7'));
-  assert(html.includes('assets/app.js?v=studio-adaptive-7'));
+  assert(html.includes('assets/studio-glass.css?v=studio-media-8'));
+  assert(html.includes('assets/app.js?v=studio-media-8'));
   assert(html.includes('class="navigation"')&&html.includes('class="bottom-navbar"'));
   assert(css.includes('backdrop-filter:blur')&&css.includes('prefers-reduced-motion'));
   assert(css.includes('--accent:#7445b4'));
@@ -397,4 +398,44 @@ test('changing an existing event requires confirmation and preserves shared deta
   run("data={...fresh(),message:eventDetailSpec('Pernikahan').message}");
   assert.equal(run("switchEvent('Aqiqah')"),true);
   assert.equal(run("data.message"),run("eventDetailSpec('Aqiqah').message"));
+});
+
+
+test('gallery file picker is available for main, profiles, and album; existing URL remains',()=>{
+  const {run}=app();
+  run("data={...fresh(),name1:'Alya',photo:'https://example.com/old.jpg'}");
+  const html=run("detailFormHtml()");
+  assert.equal((html.match(/type="file"/g)||[]).length,3);
+  assert(html.includes('name="photo"')&&html.includes('name="x_portrait1"')&&html.includes('name="x_portrait2"'));
+  assert(html.includes('value="https://example.com/old.jpg"'));
+  assert(run("rowHtml('gallery',{url:'https://example.com/album.jpg'})").includes('type="file"'));
+  assert(run("rowHtml('gallery',{})").includes('name="x_gallery_url"'));
+  assert.equal(run("decodeInvite(encodeInvite(data)).photo"),'https://example.com/old.jpg');
+});
+test('photo validation rejects non-raster formats, empty and oversized files',()=>{
+  const {run}=app();
+  for(const mime of ['image/svg+xml','image/heic','text/html','video/mp4'])assert.throws(()=>run("checkPhoto({type:"+JSON.stringify(mime)+",size:100})"));
+  assert.throws(()=>run("checkPhoto({type:'image/jpeg',size:0})"));
+  assert.throws(()=>run("checkPhoto({type:'image/jpeg',size:MEDIA_INPUT_LIMIT+1})"));
+  assert.doesNotThrow(()=>run("checkPhoto({type:'image/webp',size:400})"));
+});
+test('upload uses UID and random filename, JPEG, progress and durable HTTPS URL (mock)',async()=>{
+  const {run,context}=app();
+  let filePath,metadata,progress,taskSet;
+  const url='https://firebasestorage.googleapis.com/v0/b/test/o/photo?alt=media&token=abc';
+  context.fakeStorage={ref(path){filePath=path;return{put(blob,meta){metadata=meta;return{on(event,update,error,finish){assert.equal(event,'state_changed');update({bytesTransferred:50,totalBytes:100});finish();}}},async getDownloadURL(){return url;}}}};
+  context.progress=p=>progress=p;context.task=t=>taskSet=t;
+  assert.equal(await run("uploadPhotoBlob(fakeStorage,'owner',{type:'image/jpeg',size:100},progress,task)"),url);
+  assert.match(filePath,/^invitation-media\/owner\/[a-f0-9]{32}\.jpg$/);
+  assert.equal(metadata.contentType,'image/jpeg');assert.equal(progress,50);assert(taskSet);
+  assert.throws(()=>run("uploadPhotoBlob(fakeStorage,'owner',{type:'image/svg+xml',size:100},progress,task)"));
+  assert.throws(()=>run("uploadPhotoBlob(fakeStorage,'owner',{type:'image/jpeg',size:MEDIA_OUTPUT_LIMIT+1},progress,task)"));
+});
+test('photo storage access rules default deny and prevent cross-account writes',()=>{
+  const rules=fs.readFileSync(path.join(__dirname,'../storage.rules'),'utf8');
+  assert(rules.includes('request.auth.uid == uid'));
+  assert(rules.includes('allow list: if false'));
+  assert(rules.includes("request.resource.contentType == 'image/jpeg'"));
+  assert(rules.includes('request.resource.size <= 700 * 1024'));
+  assert(rules.includes('allow update: if false'));
 });

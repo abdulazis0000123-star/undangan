@@ -84,3 +84,9 @@ Mencakup format lama/baru, 32 desain, escaping, URL, tanggal dan nomor, privasi 
 - Buat tautan bernama dan QR, uji pemindaian QR serta semua jadwal pada kalender. Coba buka link pada browser privat/HP.
 - Verifikasi WhatsApp RSVP, kontrol musik, foto publik, dan tautan versi lama.
 - Uji publikasi dan keamanan database mengikuti FIREBASE_SETUP.md; lakukan di project pengujian sebelum produksi.
+
+
+## Upload foto dari perangkat (Media Upload)
+- Foto acara, foto profil, dan maksimal 8 foto album bisa dipilih langsung dari galeri. JPG/PNG/WebP, ukuran sumber sampai 20 MB, kompresi JPEG otomatis, pratinjau, progres dan pembatalan.
+- Masuk ke akun terlebih dahulu; fitur memerlukan Firebase Storage yang dikonfigurasi sesuai [FIREBASE_SETUP.md](FIREBASE_SETUP.md#5-upload-foto-dari-galeri-opsional-konfigurasi-sebelum-rilis). URL foto lama tetap opsional; musik masih berbasis URL.
+- Foto upload dapat dibaca oleh siapa saja yang memiliki URL bertoken. Melepas foto tidak menghapus file dari bucket. Billing dan aturan Storage memerlukan persetujuan serta uji produksi terpisah.

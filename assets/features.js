@@ -45,12 +45,13 @@ function publicData(d){
   return clean;
 }
 function extraField(key,label,value='',opts={}){
+  if(['portrait1','portrait2','gallery_url'].includes(key))return photoUploadField('x_'+key,label,value,opts.max||800);
   const attrs='name="x_'+key+'" maxlength="'+(opts.max||300)+'" '+(opts.required?'required ':'')+'placeholder="'+esc(opts.placeholder||'')+'"';
   return '<label class="field">'+esc(label)+(opts.area?'<textarea '+attrs+' rows="2">'+esc(value)+'</textarea>':'<input type="'+(opts.type||'text')+'" '+attrs+' value="'+esc(value)+'">')+'</label>';
 }
 const ROW_LABELS={
   events:{title:'Nama agenda',date:'Tanggal',time:'Jam mulai',venue:'Tempat',address:'Alamat',map:'URL Google Maps'},
-  gallery:{url:'URL foto',caption:'Keterangan foto'},
+  gallery:{url:'Foto',caption:'Keterangan foto'},
   story:{date:'Waktu / tahun',title:'Judul momen',text:'Cerita singkat'},
   gifts:{bank:'Bank / e-wallet',holder:'Nama pemilik',number:'Nomor rekening / nomor e-wallet'}
 };
@@ -68,7 +69,7 @@ function extraEditor(d){
   const x=cleanExtras(d.extras),spec=eventDetailSpec(d.event);
   return '<div class="studio-modules"><h3>Perlengkapan undangan</h3><p class="hint">Pilih bagian yang diperlukan. Bagian kosong tidak tampil untuk tamu.</p>'+
   module('Jadwal & hitung mundur',spec.schedule,'<div class="form-grid">'+extraField('startTime','Jam mulai acara utama',x.startTime,{type:'time',max:5})+'<label class="field">Zona waktu<select name="x_timezone">'+['WIB','WITA','WIT'].map(z=>'<option '+(z===x.timezone?'selected':'')+'>'+z+'</option>').join('')+'</select></label></div>'+moduleList('events',x.events,d.event),true)+
-  module('Galeri foto','Album dengan foto dari tautan publik',moduleList('gallery',x.gallery),x.gallery.length>0)+
+  module('Galeri foto','Album foto dari galeri perangkat atau URL',moduleList('gallery',x.gallery),x.gallery.length>0)+
   module(spec.story,'Timeline momen berkesan',moduleList('story',x.story),x.story.length>0)+
   module('Amplop digital','Rekening atau e-wallet, tanpa pemrosesan pembayaran','<label class="studio-check"><input type="checkbox" name="x_giftEnabled" '+(x.giftEnabled?'checked':'')+'> Tampilkan informasi amplop digital kepada tamu</label><p class="hint">Nomor rekening yang ditampilkan menjadi informasi publik. Pastikan pemiliknya mengizinkan.</p>'+moduleList('gifts',x.gifts),x.giftEnabled||x.gifts.length>0)+
   module('RSVP & ucapan','Konfirmasi kehadiran dan pesan untuk penyelenggara','<label class="studio-check"><input type="checkbox" name="x_rsvpEnabled" '+(x.rsvpEnabled?'checked':'')+'> Aktifkan form RSVP &amp; ucapan</label><p class="hint">Terbitkan undangan online untuk menerima respons di dashboard. Tautan biasa menggunakan WhatsApp apabila nomor tersedia.</p>')+'</div>';
@@ -96,7 +97,7 @@ function wireExtraEditor(form){
 }
 function validateExtras(form){
   const x=readExtras(form);
-  const fail=(message,el)=>{$('formFeedback').textContent=message;if(el){el.closest('details')?.setAttribute('open','');el.focus();}return false;};
+  const fail=(message,el)=>{$('formFeedback').textContent=message;if(el){for(let node=el.parentElement;node;node=node.parentElement)if(node.tagName==='DETAILS')node.open=true;el.focus();}return false;};
   for(const el of form.querySelectorAll('.studio-module input[type=url]'))if(el.value.trim()&&!safeUrl(el.value.trim()))return fail('Gunakan URL foto atau lokasi HTTP/HTTPS yang valid.',el);
   for(const [type,schema] of Object.entries(EXTRA_SCHEMA))for(const row of form.querySelectorAll('[data-module-row="'+type+'"]')){
     const values=Object.fromEntries(Object.keys(schema).map(k=>[k,row.querySelector('[name="x_'+type+'_'+k+'"]').value.trim()]));
@@ -294,3 +295,4 @@ async function deletePublishedInvite(record){
   }
   throw new Error('Masih ada respons; ulangi penghapusan.');
 }
+
