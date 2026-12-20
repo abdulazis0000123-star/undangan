@@ -303,7 +303,7 @@ function detailFormHtml(){
       '</div></div><div class="detail-form-group"><h3>Pesan &amp; media</h3><div class="form-grid">'+
       field('message','Kalimat undangan',{wide:true,textarea:true,placeholder:spec.message})+
       field('phone','Nomor WhatsApp RSVP (opsional)',{wide:true,type:'tel',placeholder:'0812… atau 62812…',help:'Tamu dapat menghubungimu melalui WhatsApp.'})+
-      field('photo','URL foto acara (opsional)',{wide:true,type:'url',placeholder:'https://…',help:'Gunakan tautan foto publik yang dapat dibuka tamu.'})+
+      photoUploadField('photo','Foto acara (opsional)',data.photo,1000,true)+
       field('music','URL musik (opsional)',{wide:true,type:'url',placeholder:'https://…',help:'Gunakan tautan langsung ke file audio yang kamu punya izin untuk bagikan.'})+
       '</div></div>'+extraEditor(data)+'<p id="formFeedback" class="feedback" role="status"></p>'+stageActions(2,'Lanjut bagikan')+'</form>';
 }
@@ -337,11 +337,12 @@ function renderStage(n) {
   }
   if(n<4) {
     const form = $('editorForm');
-    if(n===3)wireExtraEditor(form);
+    if(n===3){wireExtraEditor(form);wirePhotoUploads(form);}
     form.addEventListener('input',()=>{formData(form);updatePreview();});
     form.addEventListener('submit',e=>{
       e.preventDefault();
       formData(form);
+      if(n===3&&form.querySelector('[data-uploading]')){$('formFeedback').textContent='Tunggu upload foto selesai atau batalkan terlebih dahulu.';return;}
       if(n===3&&!validateEditor(form))return;
       setStage(n+1);
     });
@@ -377,7 +378,7 @@ function validateEditor(form) {
   }
   if(!validDate(data.date)){form.elements.date.focus();$('formFeedback').textContent='Masukkan tanggal acara yang valid.';return false;}
   for(const key of ['map','photo','music']) {
-    if(data[key].trim()&&!safeUrl(data[key].trim())){form.elements[key].focus();$('formFeedback').textContent='Gunakan tautan HTTP atau HTTPS yang valid.';return false;}
+    if(data[key].trim()&&!safeUrl(data[key].trim())){form.elements[key].closest?.('details')?.setAttribute('open','');form.elements[key].focus();$('formFeedback').textContent='Gunakan tautan HTTP atau HTTPS yang valid.';return false;}
   }
   if(data.phone.trim()&&!phoneNumber(data.phone)){form.elements.phone.focus();$('formFeedback').textContent='Masukkan nomor WhatsApp yang valid, misalnya 0812… atau +62812….';return false;}
   if(!validateExtras(form))return false;
@@ -683,4 +684,5 @@ function init() {
   setInterval(updateCountdowns,1000);
 }
 init();
+
 
